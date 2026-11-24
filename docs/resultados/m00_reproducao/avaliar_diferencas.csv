@@ -1,0 +1,13 @@
+ruido,snr_entrada,comparacao,metrica,media,ic_inf,ic_sup,veredito
+branco,0.0,unet - wiener+pm_sel,SNR,1.667,1.308,2.004,MELHORA
+branco,0.0,unet - wiener+pm_sel,STOI,0.092,0.084,0.1,MELHORA
+branco,0.0,unet+pm_sel - unet,SNR,-0.027,-0.046,-0.012,PIORA
+branco,0.0,unet+pm_sel - unet,STOI,-0.001,-0.002,-0.0,PIORA
+branco,0.0,unet - ruidoso,SNR,10.399,9.996,10.796,MELHORA
+branco,0.0,unet - ruidoso,STOI,0.132,0.122,0.143,MELHORA
+branco,10.0,unet - wiener+pm_sel,SNR,-1.222,-1.854,-0.648,PIORA
+branco,10.0,unet - wiener+pm_sel,STOI,0.027,0.022,0.032,MELHORA
+branco,10.0,unet+pm_sel - unet,SNR,-0.09,-0.137,-0.052,PIORA
+branco,10.0,unet+pm_sel - unet,STOI,-0.004,-0.005,-0.003,PIORA
+branco,10.0,unet - ruidoso,SNR,4.528,3.819,5.188,MELHORA
+branco,10.0,unet - ruidoso,STOI,0.046,0.038,0.054,MELHORA

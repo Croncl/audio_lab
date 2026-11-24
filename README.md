@@ -137,3 +137,10 @@ Ruído sintético (branco, rosa, marrom, babble montado), um único treino e uma
 - Perona & Malik (1990), *Scale-space and edge detection using anisotropic diffusion*
 - Ronneberger, Fischer & Brox (2015), *U-Net: Convolutional Networks for Biomedical Image Segmentation*
 - Taal et al. (2011), *An algorithm for intelligibility prediction of time-frequency weighted noisy speech* (STOI)
+
+## Nota: duas definições de LSD
+
+- `edp_lab.lsd_db` (usada em `run_lab.py`): STFT do librosa, n_fft 512, hop 128, piso de -80 dB.
+- `treino/avaliar.py`: STFT do scipy (`nperseg=512`, `noverlap=384`), sem piso, log com epsilon 1e-5.
+
+Os valores NÃO são comparáveis entre os dois. Não misturar números de LSD de scripts diferentes.

@@ -1,0 +1,11 @@
+ruido,snr_entrada,metodo,SNR,LSD,STOI
+branco,0.0,ruidoso,0.0,26.536,0.572
+branco,0.0,unet,10.399,10.969,0.704
+branco,0.0,unet+pm_sel,10.372,11.172,0.703
+branco,0.0,wiener,6.331,18.48,0.602
+branco,0.0,wiener+pm_sel,8.732,15.754,0.612
+branco,10.0,ruidoso,10.0,18.377,0.771
+branco,10.0,unet,14.528,10.339,0.817
+branco,10.0,unet+pm_sel,14.438,10.479,0.813
+branco,10.0,wiener,14.955,12.599,0.787
+branco,10.0,wiener+pm_sel,15.75,11.036,0.79

@@ -1,4 +1,4 @@
-﻿import sys
+import sys
 import pandas as pd
 from benchmark_asr_tinybase import erros_por_fala, delta_ic
 

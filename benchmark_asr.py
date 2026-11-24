@@ -162,7 +162,7 @@ def grafico(resumo, saida, modelo):
 
 # ----------------------------------------------------------------------
 def carregar_modelo(nome, device, threads):
-    """auto: usa CUDA se existir e funcionar, sen?o CPU. Retorna (modelo, dispositivo_usado)."""
+    """auto: usa CUDA se existir e funcionar, senão CPU. Retorna (modelo, dispositivo_usado)."""
     import numpy as np
     from faster_whisper import WhisperModel
     if device in ("auto", "cuda"):
@@ -175,7 +175,7 @@ def carregar_modelo(nome, device, threads):
             motivo = "nenhuma GPU CUDA encontrada"
         except Exception as e:
             motivo = f"{type(e).__name__}: {e}"
-        print(f"CUDA indispon?vel ({motivo}); usando CPU.")
+        print(f"CUDA indisponível ({motivo}); usando CPU.")
     return WhisperModel(nome, device="cpu", compute_type="int8", cpu_threads=threads), "cpu"
 
 
