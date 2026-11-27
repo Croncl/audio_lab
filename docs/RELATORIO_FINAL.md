@@ -1,0 +1,266 @@
+# Ouvir não é entender: redução de ruído antes do reconhecimento de fala em português, só com CPU
+
+**Autor:** Cristovão Lacerda Cronje
+**Disciplina:** Aprendizado Profundo, Bacharelado em Tecnologia da Informação
+**Data:** 30/11/2026
+**Código e dados de resultado:** https://github.com/Croncl/audio_lab
+
+---
+
+## Resumo
+
+Transcrever fala gravada em ambientes ruidosos continua difícil quando só se dispõe de CPU e não se quer enviar o áudio para a nuvem. Uma ideia comum é limpar o áudio antes de transcrever. Este trabalho testa essa ideia em português brasileiro com o reconhecedor Whisper (`small`, via faster-whisper) e quatro famílias de pré-processamento: equações diferenciais parciais (EDPs) de difusão aplicadas ao espectrograma (calor e Perona-Malik, inclusive uma variante seletiva), filtro de Wiener, uma U-Net de máscara treinada no projeto (1,9 milhão de parâmetros, 30 épocas em CPU) e a mistura do áudio realçado com o original. Os dados são os corpora públicos LapsBM e CETUC (FalaBrasil), com ruído sintético branco, de várias vozes (babble) e marrom (não visto no treino), e uma divisão sem vazamento de locutor nem de frase. A U-Net é a melhor técnica em qualidade do sinal: com ruído branco a 0 dB, eleva o SNR de 0 para 10,4 dB e o STOI de 0,572 para 0,704. Mesmo assim, **nenhuma técnica de realce reduziu o erro de palavras (WER) do Whisper com ruído**. Com várias vozes a 0 dB, a U-Net piorou o WER de 53,8% para 70,1%. **[PENDENTE: frase sobre a mistura e sobre a avaliação final no `laps_test`.]** A conclusão é que melhorar o sinal não implica reconhecer melhor, de acordo com a literatura recente (WANG; ZHAO; QIAN, 2025; O'SHAUGHNESSY, 2024).
+
+**Palavras-chave:** reconhecimento de fala; realce de fala; U-Net; Whisper; equações diferenciais parciais; português brasileiro.
+
+---
+
+## 1. Introdução
+
+### 1.1 Problema e usuários
+Estudantes, jornalistas, pesquisadores e pequenas equipes precisam transcrever entrevistas, aulas e reuniões gravadas em ambientes ruidosos. Muitos não têm GPU, não podem pagar serviços em nuvem ou não podem enviar o áudio para terceiros por privacidade. Para eles, a transcrição tem de rodar localmente, em CPU.
+
+O ruído piora muito o reconhecimento. Com o Whisper `small`, o WER no LapsBM sobe de 8,5% no áudio limpo para 38,4% com ruído branco a 0 dB e para 53,8% com ruído de várias vozes a 0 dB (`docs/resultados/asr_v3_branco.csv`, `asr_v3_babble.csv`).
+
+### 1.2 Por que usar aprendizado profundo
+Regras fixas não transcrevem fala: a variação entre vozes, sotaques e condições acústicas exige modelos aprendidos. O reconhecedor é um modelo neural pré-treinado (Whisper). Para o realce, o projeto treina uma rede própria (U-Net) e a compara com métodos clássicos que servem de baseline: o filtro de Wiener e as EDPs de difusão.
+
+### 1.3 Pergunta e hipóteses
+**Pergunta:** reduzir o ruído antes do Whisper diminui o erro de transcrição?
+
+- **H1 (EDP):** tratar o espectrograma como imagem e suavizá-lo com uma EDP de difusão reduz o ruído e, com isso, o WER.
+- **H2 (rede neural):** uma máscara aprendida (U-Net) remove mais ruído que os métodos clássicos e reduz o WER.
+- **H3 (mistura):** somar o áudio realçado ao original, em proporção ajustada, recupera parte da informação que o realce apaga e reduz o WER (WANG; ZHAO; QIAN, 2025).
+
+**Critério de sucesso definido no início:** reduzir o WER em 10% (relativo) com SNR de até 10 dB, sem piorar o áudio limpo.
+
+---
+
+## 2. Trabalhos relacionados
+
+**Realce antes do ASR.** Wang, Zhao e Qian (2025) mostram que um realce neural (BSRNN) colocado antes do Whisper piorou o WER nos três tamanhos testados no CHiME-4 real: no `tiny`, de 35,03% para 40,91%. Somar o áudio realçado ao original com um peso ajustado (*observation adding*, OA) recuperou o desempenho (26,24%), e um módulo treinado de supressão de distorção ajudou ainda mais. A revisão de O'Shaughnessy (2024) resume que usar fala realçada como pré-processamento de ASR frequentemente degrada a acurácia. Essas duas referências sustentam a pergunta deste trabalho e motivaram a técnica de mistura (H3).
+
+**Baselines clássicos.** Gour et al. (2023) compararam sete métodos clássicos de realce e encontraram o Wiener entre os melhores em qualidade do sinal, sem avaliar ASR. Isso justifica o Wiener como baseline.
+
+**EDPs de difusão.** A difusão anisotrópica de Perona e Malik (1990) suaviza regiões homogêneas e preserva bordas. Aqui ela é aplicada ao espectrograma em dB, tratado como imagem.
+
+**Avaliação de ASR.** Maheshwari et al. (2025) mostram que benchmarks de fala lida superestimam o desempenho em conversa real, o que limita a generalização deste trabalho (o LapsBM é fala lida). Zhong, Wu e He (2025) defendem reportar robustez a ruído e custo junto com a acurácia, o que este trabalho faz (WER por condição e tempo em CPU).
+
+**Adaptar o próprio reconhecedor.** O ajuste fino do Whisper é a alternativa ao realce, tratada aqui como trabalho futuro (seção 11). Liu e Qu (2024) reduziram o WER médio do Whisper Large-v2 de 40,39% para 21,40% com LoRA. Niu et al. (2024), porém, viram o LoRA piorar o Whisper `small` em campo distante (46,98% para 52,65%). Kwok, Yip e Chng (2024) alertam para o esquecimento catastrófico no ajuste completo, e Rijal et al. (2025) obtiveram ganho modesto (e nulo no `tiny`) ao treinar com ruído branco.
+
+---
+
+## 3. Dados
+
+| Corpus | Uso | Locutores | Falas | Horas | Licença |
+|---|---|---|---|---|---|
+| LapsBM (FalaBrasil) | avaliação (`laps_dev`, `laps_test`) | 35 | 700 | 0,9 | MIT |
+| CETUC (FalaBrasil) | treino da U-Net | 8 treino + 3 validação | 8.000 + 3.000 | 11,3 + 4,6 | MIT |
+
+Fonte: https://github.com/falabrasil/speech-datasets. Os áudios foram convertidos para 16 kHz mono (`preparar_dados.py`) e os textos normalizados nos dois lados (minúsculas, sem pontuação, números por extenso; `textutil.py`).
+
+**Qualidade dos dados.**
+- O LapsBM foi gravado em ambiente não controlado: o "limpo" já tem ruído próprio.
+- O LapsBM tem **deslocamento DC grande**: a razão DC/desvio vai até 6,6 entre os locutores (`docs/resultados/dados/dc_por_locutor.csv`). Isso distorcia o SNR dos primeiros experimentos e foi corrigido removendo a média de cada sinal (Apêndice A).
+- As referências têm erros de digitação (por exemplo, "quatoze"), então o WER nunca chega a zero.
+- Duração das falas: 4,41 s em média no `laps_dev` e 4,72 s no `laps_test` (`docs/resultados/dados/resumo_dados.txt`).
+
+**Vazamento encontrado e divisão adotada** (`docs/PROTOCOLO_EXPERIMENTAL.md`, `data/manifests/splits_v2.csv`, gerado por `gerar_splits.py` com semente 0):
+- No CETUC, cada locutor lê as mesmas ~1.000 frases: a divisão só por locutor deixaria 100% das frases de validação no treino.
+- 665 das 700 frases do LapsBM (95%) também aparecem no CETUC.
+- O LapsBM foi dividido por locutor em `laps_dev` (10 locutores, 200 falas, 0,24 h), para escolhas e ajustes, e `laps_test` (25 locutores, 500 falas, 0,66 h), aberto **uma única vez** com a configuração congelada. As frases dos dois conjuntos são disjuntas.
+
+---
+
+## 4. Métodos
+
+### 4.1 Fluxo
+```
+áudio ruidoso --STFT--> |X|, fase
+|X| --(realce: EDP, Wiener, U-Net ou mistura)--> |X'|
+áudio' = ISTFT(|X'| · e^{j·fase original})  -->  Whisper  -->  texto
+```
+STFT a 16 kHz, janela de Hann de 512 amostras (32 ms), passo de 128 (8 ms). Só a magnitude é processada; a fase original é mantida. Antes do Whisper, o áudio realçado é igualado em energia (RMS) ao de entrada.
+
+### 4.2 EDPs de difusão no espectrograma
+O espectrograma em dB, `u(t,f)`, é tratado como imagem e evolui por um esquema explícito de diferenças finitas:
+- **Calor:** `∂u/∂τ = D·Δu`, com D = 0,2 (estável para D ≤ 0,25). Suaviza igualmente em todo lugar.
+- **Perona-Malik:** `∂u/∂τ = div(c(|∇u|)·∇u)`, com `c(g) = exp(−(g/κ)²)` e κ = 10 dB. Suaviza regiões lisas e preserva bordas (harmônicos).
+- **PM seletivo:** Perona-Malik multiplicado por uma máscara que vale ≈ 1 perto do piso de ruído estimado (margem de 8 dB) e ≈ 0 na fala. A margem e o κ foram escolhidos numa varredura (Apêndice B).
+- **PM vales:** age só nos pontos ≥ 10 dB abaixo do máximo local em frequência.
+
+### 4.3 Filtro de Wiener (baseline)
+Estima o ruído nos 10% de quadros de menor energia, supõe ruído estacionário e aplica o ganho `G = ξ/(1+ξ)`, com `ξ = max(Py/Pn − 1, 0)`, piso de ganho 0,1 e suavização temporal. Também foi combinado com PM (`wiener+pm`, `wiener+pm_sel`).
+
+### 4.4 U-Net de máscara (modelo treinado no projeto)
+- **Entrada:** espectrograma em dB normalizado, `(20·log10(|X|+1e-5) + 20) / 40`. **Saída:** máscara em [0, 1] do mesmo tamanho, multiplicada por `|X|`.
+- **Arquitetura** (`treino/modelo.py`): U-Net 2D de 4 níveis (RONNEBERGER; FISCHER; BROX, 2015). Cada nível tem duas convoluções 3×3 com BatchNorm e LeakyReLU, max-pooling na descida e convolução transposta na subida, conexões de atalho e saída 1×1 com sigmoide. 16 canais na primeira camada; **1.942.289 parâmetros**.
+- **Dados de treino** (`treino/dados.py`): CETUC, trechos de 3 s; ruído gerado a cada passo (branco, rosa, marrom e babble de 6 locutores), com SNR sorteado em [−5, 20] dB. Validação com 400 trechos fixos.
+- **Perda:** erro absoluto em dB (÷40) mais erro absoluto na magnitude comprimida (potência 0,3).
+- **Treino** (`treino/treinar.py`): AdamW (lr 1e-3, decaimento de pesos 1e-4) com OneCycle, corte de gradiente em 5,0, lote de 16, 250 passos por época, 30 épocas, semente fixa. Parada antecipada com paciência 8, que não disparou. O melhor modelo é o da época 25 (perda de validação 0,236).
+- **Custo:** CPU AMD Ryzen 7 H 255, ~8 a 9 min por época, ~4,5 h de treino efetivo.
+
+| Época | Perda treino | Perda validação | Ganho de SNR na validação |
+|---|---|---|---|
+| 1 | 0,430 | 0,400 | +5,6 dB |
+| 10 | 0,231 | 0,243 | +9,7 dB |
+| 25 (melhor) | 0,215 | 0,236 | +10,0 dB |
+| 30 | 0,212 | 0,238 | +10,0 dB |
+
+As perdas de treino e de validação ficam próximas (diferença de ~0,03), sem sinal de sobreajuste; a curva estabiliza por volta da época 20.
+
+### 4.5 Mistura com o original (OA)
+`áudio' = λ·unet(x) + (1 − λ)·x`, com λ ∈ [0, 1], seguindo o *observation adding* de Wang, Zhao e Qian (2025). Não exige treino. O λ é escolhido **só no `laps_dev`**, entre {0,3; 0,5; 0,7}.
+
+### 4.6 Reconhecedor
+Whisper `small` (RADFORD et al., 2023) via faster-whisper, em CPU com int8, idioma fixo em português, *beam* 5, sem condicionar no texto anterior. O `tiny` foi descartado nos testes iniciais porque alucinava com ruído (Apêndice A).
+
+---
+
+## 5. Protocolo experimental
+
+- **Ruído** (`ruido_det.py`): branco, babble (soma de 6 falas de outros locutores do mesmo conjunto) e marrom (1/f², tipo **não visto** no ajuste). Semente determinística por (fala, tipo, SNR); o SNR real de cada mistura é medido, e o código falha se desviar mais de 0,05 dB (desvio máximo medido: 0,0000 dB em 320 misturas).
+- **Condições:** limpo e SNR de 20, 10, 5 e 0 dB.
+- **Métricas de reconhecimento:** WER, CER e decomposição em substituições, remoções e inserções (S/D/I).
+- **Métricas de sinal:** SNR, distância log-espectral (LSD) e STOI (inteligibilidade estimada; TAAL et al., 2011).
+- **Custo:** fator de tempo real do realce e do Whisper em CPU.
+- **Estatística:** IC 95% por bootstrap pareado com 2.000 reamostras por fala (mesmas falas e mesmo ruído em todas as técnicas). Um efeito só é chamado de melhora ou piora se o IC da diferença não incluir zero. Não há correção para comparações múltiplas: um efeito isolado com IC encostando no zero é tratado como indício.
+- **Hardware:** AMD Ryzen 7 H 255 (16 threads), 41 GB de RAM, sem GPU utilizável; Linux, Python 3.12.
+
+---
+
+## 6. Resultados
+
+### 6.1 Resultados de desenvolvimento (35 locutores, anteriores à divisão v2)
+Estes resultados guiaram o desenvolvimento. Usam os 35 locutores do LapsBM, inclusive os do `laps_test`, então **não são o resultado final**. Foram reproduzidos em 24/11/2026 (`docs/resultados/m00_reproducao.md`).
+
+**Qualidade do sinal, ruído branco** (35 falas, SNR em dB / STOI; `docs/resultados/unet/resumo.csv`):
+
+| Entrada | Sem filtro | Wiener | Wiener+PM seletivo | U-Net |
+|---|---|---|---|---|
+| 0 dB | 0,0 / 0,572 | 6,3 / 0,602 | 8,7 / 0,612 | **10,4 / 0,704** |
+| 5 dB | 5,0 / 0,675 | 10,8 / 0,701 | 12,4 / 0,708 | **12,6 / 0,765** |
+| 10 dB | 10,0 / 0,771 | 15,0 / 0,787 | **15,8** / 0,790 | 14,5 / **0,817** |
+| 20 dB | **20,0 / 0,910** | 21,9 / 0,905 | 21,2 / 0,900 | 17,3 / 0,895 |
+
+Entre as EDPs sozinhas (ruído branco a 10 dB; `docs/resultados/benchmark_qualidade_35locutores.csv`): calor 5,50 dB / 0,757 (piora), Perona-Malik 9,62 / 0,772 (neutro), PM seletivo 11,67 / 0,784 (melhor EDP) e PM vales 9,31 / 0,763 (piora), contra 10,04 / 0,774 sem filtro.
+
+**Reconhecimento, WER %** (Whisper `small`, 70 falas; `docs/resultados/asr_v3_branco.csv`, `asr_v3_babble.csv`, `asr_v2_*.csv`):
+
+| Técnica | Limpo | Branco 10 dB | Branco 0 dB | Babble 10 dB | Babble 0 dB |
+|---|---|---|---|---|---|
+| sem filtro | 8,5 | 12,6 | 38,4 | 10,4 | 53,8 |
+| Perona-Malik | 8,4 | 14,1 (piora) | 39,6 | 12,2 (piora) | 53,8 |
+| PM seletivo | 8,2 | 13,6 | 37,4 | 11,4 | 57,9 |
+| Wiener | 7,4 | 13,9 | 40,5 | 11,7 | 66,1 (piora) |
+| Wiener+PM seletivo | 8,2 | 13,6 | 39,4 | 10,7 | 60,8 (piora) |
+| U-Net | 7,4 | 13,9 | 43,8 | 12,2 | 70,1 (piora) |
+
+"Piora" indica IC 95% da diferença para "sem filtro" acima de zero. Nenhuma técnica reduziu o WER com ruído. No áudio limpo, a U-Net deu 8,5% → 7,4% com IC [−2,3; −0,1], mas na reprodução de 24/11 o mesmo efeito saiu com IC [−2,4; +0,1], que inclui o zero: é indício, não resultado.
+
+### 6.2 Ajuste da mistura no `laps_dev`
+**[PENDENTE: tabela de WER por λ ∈ {0,3; 0,5; 0,7}, U-Net e sem filtro; limpo e 10/5/0 dB; branco e babble; 200 falas. Fonte: `resultados_asr/dev_lambda_*`. λ escolhido e por quê.]**
+
+### 6.3 Avaliação final no `laps_test` (500 falas, aberto uma vez)
+**[PENDENTE: WER, CER e S/D/I por condição para sem filtro, PM seletivo, Wiener+PM seletivo, U-Net e mistura com o λ escolhido; branco, babble e marrom (não visto). Qualidade SNR/STOI no mesmo conjunto.]**
+
+### 6.4 Custo em CPU
+Whisper `small` em int8 com 16 threads: 3,4 min para 22 min de áudio, fator 0,15 (`docs/resultados/m00_reproducao.md`). **[PENDENTE: fator de tempo real do realce por técnica, do `laps_test`.]**
+
+---
+
+## 7. Discussão
+
+**H1 (EDP) não se confirmou.** A EDP certa melhora um pouco o sinal: o PM seletivo deu +1,6 dB de SNR a 10 dB, porque age só onde há ruído. A equação do calor piora, porque espalha a energia dos harmônicos para os vales. Nenhuma EDP reduziu o WER, e o Perona-Malik puro chegou a piorá-lo a 10 dB. Funcionando como regularizador de imagem, a EDP alisa o espectrograma, mas não baixa o nível do ruído de fundo. Depois da U-Net, ela não acrescenta nada.
+
+**H2 (U-Net) se confirmou para o sinal e não para o reconhecimento.** A U-Net é a melhor técnica em SNR e STOI com ruído forte e é a que mais piora o WER com várias vozes (+16,3 pontos a 0 dB). Hipóteses para essa contradição aparente, não testadas: (a) o Whisper foi treinado com muito áudio ruidoso e já separa a fala do ruído melhor que uma máscara que só atenua; (b) a máscara introduz artefatos (fala "esburacada", ruído musical) que o Whisper não viu no treino; (c) com babble, fala e ruído ocupam o mesmo espectro, então a máscara apaga também partes da fala, e uma palavra faltando custa mais ao reconhecedor que um ruído constante. Esse padrão concorda com Wang, Zhao e Qian (2025) e com O'Shaughnessy (2024).
+
+**H3 (mistura).** **[PENDENTE: resultado do `laps_dev` e do `laps_test`.]**
+
+**SNR e STOI não preveem o WER.** Elas medem a distância ao sinal limpo, que é o que interessa ao ouvido humano, mas não o que interessa ao reconhecedor. Para quem transcreve, a recomendação prática é não aplicar realce antes do Whisper **[PENDENTE: ou aplicar a mistura, se o `laps_test` confirmar]**.
+
+---
+
+## 8. Produto
+
+**[PENDENTE: descrever o fluxo de demonstração, gravar ou carregar áudio, transcrever (opcionalmente com realce), com os comandos e o tempo medido; testar com uma gravação real antes da apresentação.]** Scripts existentes: `gravar.py` (gravação) e `transcrever.py` (transcrição local em CPU).
+
+---
+
+## 9. Limitações
+
+1. **Fala lida** (LapsBM): benchmarks de leitura superestimam o desempenho em conversa (MAHESHWARI et al., 2025).
+2. **Ruído sintético.** O babble é montado com falas do próprio corpus, mais fácil que fala sobreposta real. Não houve teste sistemático com ruído real.
+3. **Poucos locutores:** 35 no LapsBM e 8 no treino da U-Net.
+4. **Contaminação parcial do treino da U-Net:** ela foi treinada com todas as frases do CETUC, inclusive as 665 que também aparecem no LapsBM. Como é uma máscara sem modelo de linguagem, o efeito esperado é pequeno, mas não foi medido.
+5. **Uma semente de treino**, sem barras de erro entre treinos, por causa do custo em CPU.
+6. **Um único reconhecedor** (Whisper `small`).
+7. **Sem correção para comparações múltiplas.**
+8. **A fase original é reaproveitada**, o que limita qualquer método que só edite a magnitude.
+
+---
+
+## 10. Conclusão
+
+**[PENDENTE: ajustar ao resultado final.]** Nas condições testadas, nenhum pré-processamento (EDPs, Wiener ou U-Net) reduziu o erro do Whisper com ruído, embora a U-Net tenha melhorado bastante a qualidade do sinal. O critério inicial (−10% de WER relativo até 10 dB) não foi atingido. O resultado é negativo, mas útil: mostra, com protocolo controlado e em português, que métricas de sinal não substituem a medida no próprio reconhecedor, e indica que o ganho deve ser buscado dentro do reconhecedor.
+
+---
+
+## 11. Trabalhos futuros
+
+1. **Ajuste fino do Whisper com LoRA e ruído**, com controle treinado só em áudio limpo e avaliação no limpo antes e depois, para medir o esquecimento (LIU; QU, 2024; NIU et al., 2024; KWOK; YIP; CHNG, 2024).
+2. **Ruído real e fala espontânea.**
+3. **Ruído de tipos não vistos** em maior variedade.
+4. **Filtros adaptativos ao SNR estimado**, que não processem quando o ruído é fraco (a 20 dB, todo realce piorou o sinal).
+5. **Treinar o realce com a perda do reconhecedor**, como o módulo de supressão de distorção de Wang, Zhao e Qian (2025).
+
+---
+
+## Referências
+
+FALABRASIL. **Speech datasets in Brazilian Portuguese**. Disponível em: https://github.com/falabrasil/speech-datasets. Acesso em: 27 nov. 2026.
+
+GOUR, G. B.; UDAYASHANKARA, V.; BADAKH, D. K.; KULKARNI, Y. A. Quest for speech enhancement method in the analysis of pathological voices. **Circuits, Systems, and Signal Processing**, v. 42, p. 3617-3648, 2023. DOI: 10.1007/s00034-022-02286-y.
+
+KWOK, C. Y.; YIP, J. Q.; CHNG, E. S. Low resource language adaptation using two-stage regularization for multilingual ASR. In: INTERNATIONAL CONFERENCE ON ASIAN LANGUAGE PROCESSING (IALP), 2024. p. 332-. DOI: 10.1109/IALP63756.2024.10661108.
+
+LIU, Y.; QU, D. Parameter-efficient fine-tuning of Whisper for low-resource speech recognition. In: INTERNATIONAL SEMINAR ON ARTIFICIAL INTELLIGENCE, NETWORKING AND INFORMATION TECHNOLOGY (AINIT), 5., 2024. p. 1522-1525. DOI: 10.1109/AINIT61980.2024.10581773.
+
+MAHESHWARI, G.; IVANOV, D.; JOHANNET, T.; EL HADDAD, K. ASR benchmarking: need for a more representative conversational dataset. In: IEEE INTERNATIONAL CONFERENCE ON ACOUSTICS, SPEECH AND SIGNAL PROCESSING (ICASSP), 2025. DOI: 10.1109/ICASSP49660.2025.10888906.
+
+NIU, T.; QU, D.; CHEN, Y.; HU, H. Enhancing large-scale pre-trained models with Mixer for far-field ASR. In: INTERNATIONAL CONFERENCE ON ARTIFICIAL INTELLIGENCE AND COMPUTER ENGINEERING (ICAICE), 5., 2024. p. 972-976. DOI: 10.1109/ICAICE63571.2024.10864289.
+
+O'SHAUGHNESSY, D. Speech enhancement: a review of modern methods. **IEEE Transactions on Human-Machine Systems**, v. 54, n. 1, p. 110-, jan. 2024.
+
+PERONA, P.; MALIK, J. Scale-space and edge detection using anisotropic diffusion. **IEEE Transactions on Pattern Analysis and Machine Intelligence**, v. 12, n. 7, p. 629-639, 1990.
+
+RADFORD, A.; KIM, J. W.; XU, T.; BROCKMAN, G.; MCLEAVEY, C.; SUTSKEVER, I. Robust speech recognition via large-scale weak supervision. In: INTERNATIONAL CONFERENCE ON MACHINE LEARNING (ICML), 40., 2023. p. 28492-28518.
+
+RIJAL, S.; ADHIKARI, S.; DAHAL, M.; AWALE, M.; OJHA, V. Whisper finetuning on Nepali language. In: INTERNATIONAL CONFERENCE ON ELECTRICAL, COMPUTER, COMMUNICATIONS AND MECHATRONICS ENGINEERING (ICECCME), 5., 2025, Zanzibar. DOI: 10.1109/ICECCME64568.2025.11277459.
+
+RONNEBERGER, O.; FISCHER, P.; BROX, T. U-Net: convolutional networks for biomedical image segmentation. In: MEDICAL IMAGE COMPUTING AND COMPUTER-ASSISTED INTERVENTION (MICCAI), 2015. p. 234-241.
+
+TAAL, C. H.; HENDRIKS, R. C.; HEUSDENS, R.; JENSEN, J. An algorithm for intelligibility prediction of time-frequency weighted noisy speech. **IEEE Transactions on Audio, Speech, and Language Processing**, v. 19, n. 7, p. 2125-2136, 2011.
+
+WANG, W.; ZHAO, S.; QIAN, Y. Advancing non-intrusive suppression on enhancement distortion for noise robust ASR. In: IEEE INTERNATIONAL CONFERENCE ON ACOUSTICS, SPEECH AND SIGNAL PROCESSING (ICASSP), 2025. DOI: 10.1109/ICASSP49660.2025.10889088.
+
+ZHONG, H.; WU, C.; HE, Y. EVAL-ASR: a multi-dimensional evaluation framework for the performance of Chinese speech recognition models. In: INTERNATIONAL CONFERENCE ON ELECTRONIC INFORMATION TECHNOLOGY (EIT), 4., 2025. DOI: 10.1109/EIT67313.2025.11231828.
+
+---
+
+## Apêndice A. Lições metodológicas
+
+**O erro do DC.** Nos primeiros experimentos, o ruído era escalado pela potência total do sinal, que incluía o DC do LapsBM. O ruído saía muito mais forte que o pedido: com 10 dB pedidos, o SNR real da fala ficava entre −6,5 e +6,1 dB (medição com 12 locutores). O problema apareceu porque o SNR da U-Net ficava preso em ~1,4 dB, qualquer que fosse a entrada. A correção foi remover a média do sinal e do ruído antes de escalar e medir o SNR real de cada mistura. As tabelas de ASR anteriores foram descartadas e refeitas. Lição: conferir o SNR real e desconfiar de métricas que ficam constantes quando deveriam variar.
+
+**O modelo `tiny` alucinava.** Com ruído branco, o Whisper `tiny` deu WER de 99,5% a 10 dB e 118,9% a 0 dB, com texto fluente sem relação com a referência. Um "efeito" do Wiener naquela rodada era artefato da alucinação. Lição: com um reconhecedor fraco demais, o experimento mede o reconhecedor, não o realce.
+
+## Apêndice B. Varredura do PM seletivo
+SNR / STOI médios, 35 locutores, ruído branco (`docs/resultados/pm_seletivo_varredura.csv`):
+
+| Configuração | 10 dB | 5 dB |
+|---|---|---|
+| margem 8, κ 10 (escolhida) | 11,67 / 0,784 | 6,93 / 0,693 |
+| margem 12, κ 10 | 11,82 / 0,773 | 7,17 / 0,679 |
+| margem 4, κ 10 | 10,82 / 0,786 | 5,95 / 0,695 |
+
+A margem 8 é a única que fica acima do sinal sem filtro nos dois critérios e nos dois níveis.

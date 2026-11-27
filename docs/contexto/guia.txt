@@ -1,0 +1,36 @@
+﻿Enunciado de referência: Projeto de Aprendizado Profundo (Bacharelado em TI)
+Adaptação para uso próprio, baseada no roteiro do Projeto Integrador. Não é documento oficial da disciplina.
+
+Objetivo
+Aplicar Aprendizado Profundo a um problema real, articulando teoria e prática, e entregar uma solução funcional, documentada e avaliada.
+
+Objetivos específicos
+
+Técnico: aplicar redes neurais ao problema, com comparação a uma solução de referência (baseline).
+Aplicado: responder a uma demanda real, com impacto mensurável.
+Científico: documentar método, resultados e limitações de forma reprodutível.
+
+Requisitos do problema
+
+Concreto, ligado a um contexto real e com beneficiários identificados.
+Não trivial, exigindo técnicas de Aprendizado Profundo.
+Viável no prazo e com os recursos disponíveis.
+Baseado em dados documentados: origem, volume, formato, qualidade, licença e restrições.
+
+Etapas
+
+Problema: contexto, usuários e justificativa para usar IA.
+Planejamento: objetivos, dados, técnicas, métricas, riscos e cronograma.
+Desenvolvimento: preparo dos dados, baseline, modelos e experimentos.
+Entrega: produto, relatório, apresentação e demonstração.
+
+Entregas
+
+Produto funcional: software, modelo ou protótipo.
+Relatório técnico-científico: problema, dados, método, resultados, limitações e trabalhos futuros.
+Apresentação: defesa da solução com demonstração.
+
+Prazos
+
+Relatório: 30/11/2026
+Apresentação: 04/12/2026
