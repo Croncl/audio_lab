@@ -1,0 +1,90 @@
+CANVAS DE INTELIGÊNCIA ARTIFICIAL
+Audio Lab: Ouvir não é entender
+Redução de ruído e reconhecimento de fala em português
+Por: Cristovao LAcerda Cronje         Data: 27/11/2026
+
+1. TAREFA DE PREDIÇÃO
+- Tipo: reconhecimento automático de fala (ASR), áudio -> texto, com Whisper pré-treinado.
+- Entidade: cada gravação de áudio.
+- Resultado: texto em pt-BR.
+- Observação do correto: texto de referência do corpus ou revisão humana.
+
+2. DECISÕES
+- O usuário recebe a transcrição.
+- Decisão do projeto: aplicar ou não redução de ruído antes do Whisper. Resposta atual: não, pois não reduziu o erro com ruído.
+
+3. PROPOSTA DE VALOR
+- Usuário: estudantes, jornalistas, pesquisadores e pequenas equipes que transcrevem no próprio computador.
+- Objetivo: transcrever fala gravada em ambientes ruidosos, só com CPU.
+- Benefício: privacidade, sem custo de nuvem e evidência sobre quando o filtro ajuda ou atrapalha.
+
+4. COLETA DE DADOS
+- Corpora públicos FalaBrasil; ruído sintético com relação sinal-ruído (SNR) controlada.
+- Divisão por locutor e por frase; parte do LapsBM reservada para o teste final.
+- Condições da nova avaliação: limpo e 20, 10, 5 e 0 dB (ruído branco e de várias vozes).
+
+5. FONTES DE DADOS
+- LapsBM (35 locutores, 700 falas): avaliação.
+- CETUC: treino da rede de redução de ruído.
+- Fonte: https://github.com/falabrasil/speech-datasets
+
+6. SIMULAÇÃO DE IMPACTO
+- Uso local em computador sem GPU.
+- Métricas: erro de palavras (WER) e de caracteres (CER); qualidade do sinal (SNR, LSD, STOI).
+- Risco principal: um áudio "mais limpo" gerar transcrição pior.
+
+7. GERAÇÃO DE PREDIÇÕES
+- Sob demanda, um arquivo ou gravação por vez.
+- Fluxo: gravar ou carregar áudio -> Whisper -> texto. Redução de ruído é usada na comparação experimental.
+- Whisper small em CPU: processamento em cerca de 0,15x a duração do áudio (16 threads).
+
+8. CONSTRUÇÃO DE MODELOS
+- Reconhecimento: Whisper pré-treinado.
+- U-Net própria para redução de ruído (cerca de 1,9 milhão de parâmetros, 30 épocas em CPU).
+- Próximo passo, se o prazo permitir: ajuste do Whisper tiny com LoRA e ruído.
+
+9. ATRIBUTOS
+- Áudio a 16 kHz, sem componente contínua (DC).
+- Espectrograma STFT (magnitude processada, fase original preservada).
+- Log-Mel calculado pelo Whisper.
+
+10. MONITORAMENTO
+- WER/CER em amostra revisada, por condição de ruído.
+- Tempo de processamento e uso de memória.
+
+------------------------------------------------------------
+ROTEIRO DO PROJETO
+
+Problema e usuário: transcrever fala em pt-BR gravada em ambientes ruidosos (aulas, reuniões, entrevistas), localmente e só com CPU.
+
+Justificativa para IA: regras fixas não transcrevem fala; um modelo neural aprende a variação de vozes. Filtros clássicos servem de comparação.
+
+Tema principal: Aprendizado Profundo, apoiado em processamento de sinais e equações diferenciais (EDPs).
+
+Formulação da tarefa: entrada em áudio, saída em texto (sequência para sequência).
+
+Dados: LapsBM e CETUC (FalaBrasil) com ruído sintético. Limitação: é fala lida.
+
+Baseline: Whisper direto no áudio ruidoso, sem filtro.
+
+Modelos comparados: filtro de Wiener, difusão de Perona-Malik, U-Net e combinações, seguidos de Whisper.
+
+Estratégia de treinamento: U-Net treinada no projeto; Whisper pré-treinado. Sem ajuste do Whisper até agora.
+
+Métricas e critério: WER com intervalo de confiança de 95%. Meta inicial: reduzir o WER em 10% (relativo) com SNR até 10 dB, sem piorar o áudio limpo. Não atingida pelas técnicas avaliadas.
+
+Resultados atuais (Whisper small, 70 falas, avaliação anterior à nova divisão dos dados):
+- WER: 8,5% no limpo; 38,4% com ruído branco a 0 dB; 53,8% com várias vozes a 0 dB.
+- Nenhuma técnica reduziu o WER com ruído.
+- U-Net com várias vozes a 0 dB: 53,8% -> 70,1% (piora de 16,3 pontos).
+- Com ruído branco a 0 dB, a U-Net melhorou o sinal: SNR 0 -> 10,4 dB e STOI 0,572 -> 0,704 (35 falas).
+
+Riscos e mitigação:
+1) Filtro apaga partes da fala -> comparar sempre com o áudio sem filtro.
+2) Whisper inventa texto com ruído forte -> contar inserções e revisar.
+3) Resultado em fala lida não valer para conversa real -> declarar a limitação.
+
+Controle e feedback: o usuário pode ler, corrigir e regravar.
+
+Viabilidade: Python, NumPy/SciPy, PyTorch, faster-whisper; apenas CPU.
+Entregas: relatório em 30/11/2026; apresentação com demonstração em 04/12/2026.

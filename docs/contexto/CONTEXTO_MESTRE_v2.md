@@ -1,0 +1,94 @@
+# CONTEXTO MESTRE v2.0: Audio Lab, Ouvir não é entender
+Atualizado em 27/11/2026. Substitui a v1.3. Pode mudar conforme o planejamento.
+Código e resultados: https://github.com/Croncl/audio_lab (branch `master`).
+
+## 1. Projeto
+Disciplina de Aprendizado Profundo. Redução de ruído e reconhecimento de fala (ASR) em pt-BR, só com CPU.
+**Pergunta:** reduzir o ruído antes do Whisper diminui o erro de transcrição?
+**Conclusão atual:** melhorar o sinal não implica reconhecer melhor.
+
+## 2. Requisitos e prazos
+Problema real, IA efetiva, dados documentados, produto funcional, relatório técnico-científico, apresentação com demonstração.
+(Conhecidos só por resumo; o enunciado integral não foi visto.)
+**Relatório: 30/11/2026. Apresentação: 04/12/2026.**
+
+## 3. Pronto
+- Processamento: STFT 16 kHz (512/128), fase original mantida; Wiener, calor, Perona-Malik e combinações.
+- U-Net de máscara treinada no projeto (1.942.289 parâmetros, 30 épocas, CPU).
+- ASR com faster-whisper `small` e intervalo de confiança de 95%; scripts de gravação e transcrição (testar antes da demonstração).
+- Dados FalaBrasil: LapsBM (35 locutores, 700 falas) e CETUC; nova divisão sem vazamento (`splits_v2.csv`) e ruído determinístico.
+- Relatório base: `docs/RELATORIO.md` (tem tabelas antigas marcadas como obsoletas: não reutilizar).
+
+## 4. Resultados que podem ser citados (reproduzidos em 24/11)
+ASR (`small`, 70 falas): WER 8,5% no limpo; 38,4% (branco, 0 dB); 53,8% (várias vozes, 0 dB).
+- Nenhuma técnica reduziu o WER com ruído. U-Net com várias vozes a 0 dB: 53,8% -> 70,1% (+16,3 pontos).
+- No limpo, U-Net: 8,5% -> 7,4%, com intervalo quase tocando zero (indício, não prova).
+
+Qualidade (35 locutores, ruído branco), SNR em dB / STOI:
+
+| Entrada | Sem filtro | Wiener+PM seletivo | U-Net |
+|---|---|---|---|
+| 0 dB | 0,0 / 0,572 | 8,7 / 0,612 | 10,4 / 0,704 |
+| 10 dB | 10,0 / 0,771 | 15,8 / 0,790 | 14,5 / 0,817 |
+
+A 20 dB, processar piorou (U-Net 17,3 / 0,895; sem filtro 20,0 / 0,910).
+
+## 5. Limitações a declarar
+- Fala lida; ruído sintético; poucos locutores; sem teste com ruído real.
+- Resultados acima são anteriores à nova divisão (incluem os 35 locutores).
+- A U-Net foi treinada com frases que também aparecem no LapsBM.
+- Resultados antigos com `tiny`/`base` em ruído têm SNR errado: não usar.
+
+## 6. Escopo
+- **Agora:** relatório, demonstração, slides.
+- **Em aberto:** rodar o harness do M02 (patch pronto, fora do GitHub; nenhum baseline real) e LoRA no Whisper `tiny`.
+- **Recomendação:** tratar os dois como trabalho futuro. Se forem retomados: usar só `laps_dev` para ajuste; `laps_test` uma única vez; medir custo antes de treinar.
+
+## 7. Bibliografia lida (texto OCR; conferir números no PDF antes de citar)
+| Nº | Referência curta | Uso |
+|---|---|---|
+| 054 | Wang, Zhao, Qian, ICASSP 2025 | Central: realce piorou o Whisper (tiny: 35,03 -> 40,91); misturar com o original recuperou (26,24) |
+| 091 | O'Shaughnessy, IEEE THMS 2024 | Revisão; realce antes do ASR frequentemente degrada |
+| 036 | Gour et al., CSSP 2023 | Wiener como baseline (qualidade, sem ASR) |
+| 059 | Maheshwari et al., ICASSP 2025 | Fala lida superestima o desempenho (leitura parcial) |
+| 068 | Zhong, Wu, He, EIT 2025 | Reportar robustez e tempo |
+| 085 | Liu, Qu, AINIT 2024 | LoRA no Whisper Large-v2: 40,39 -> 21,40 |
+| 066 | Niu et al., ICAICE 2024 | LoRA piorou o Whisper small: 46,98 -> 52,65 |
+| 080 | Kwok, Yip, Chng, IALP 2024 | Ajuste completo causa esquecimento |
+| 100 | Rijal et al., ICECCME 2025 | Ruído branco no treino: ganho modesto, nulo no tiny |
+| 055 | Chien, Sun, APSIPA 2024 | Adapter e augmentation adversarial (wav2vec2/HuBERT) |
+
+- Referências ABNT: `BIBLIOGRAFIA_E_MATRIZ.md` (há páginas a completar).
+- Os demais artigos da curadoria **não foram lidos**: não apresentar como lidos.
+- 097 e 063: fora da seleção (097, no máximo, como trabalho futuro).
+- Relevância no relatório: 054, 091, 036, 059 e 068 sustentam o que foi feito; 085, 066, 080, 100 e 055 entram em trabalhos futuros.
+
+## 8. Trabalhos futuros
+LoRA com ruído (com controle só em áudio limpo e avaliação no limpo antes/depois); misturar áudio original e filtrado (054); ruído real e fala espontânea; ruído não visto; filtros adaptativos ao SNR.
+
+## 9. Forma de trabalho (obrigatória)
+**Execução: sempre na máquina do usuário.** Em chat, sem acesso à máquina, o assistente não executa: entrega o código ou os comandos, o usuário roda e cola só a saída relevante. Quando roda na máquina do usuário, o assistente pode executar scripts e comandos leves diretamente (figuras, conferência de números, teste da demo); pede confirmação antes de qualquer coisa pesada (treino, benchmark longo) e antes de instalar pacotes. (Decidido em 27/11/2026.)
+
+**Economia sem perder qualidade**
+- Um chat por entrega; anexar só os arquivos necessários.
+- Respostas curtas, sem repetir o contexto nem arquivos inteiros; mostrar só o trecho alterado.
+- Uma etapa por vez: comandos prontos para copiar, com o resultado esperado.
+- Em erro, colar a mensagem e as últimas linhas, não o log todo.
+- Se faltar informação, perguntar antes de supor.
+- Sem pesquisa na web nem subagentes, salvo pedido.
+
+**Qualidade**
+- Não inventar resultados; separar feito, proposto e hipótese.
+- Todo número vem de arquivo do repositório ou de saída colada, com a origem indicada.
+- Código novo vem com uma forma simples de conferir.
+- Decisão nova: atualizar este arquivo.
+
+## 10. Apresentação final (04/12)
+Será feita em HTML, em etapa posterior, com um modelo que o usuário fornecerá.
+**O assistente entrega:**
+1. Conteúdo slide a slide.
+2. Um prompt completo, com todas as informações, para gerar a apresentação a partir do modelo.
+3. Scripts para o usuário gerar as imagens na máquina dele.
+
+**Visualizações previstas:** espectrogramas (limpo, com ruído e após cada filtro, na mesma escala); WER por condição de ruído; qualidade do sinal (SNR/STOI) comparada ao WER; diagrama do fluxo; exemplos de transcrição.
+Usar só dados que existem; não usar falas de `laps_test` em escolhas ou ajustes.
