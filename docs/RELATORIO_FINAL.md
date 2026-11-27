@@ -194,7 +194,7 @@ Whisper `small` em int8 com 16 threads: 3,4 min para 22 min de áudio, fator 0,1
 3. **Poucos locutores:** 35 no LapsBM e 8 no treino da U-Net.
 4. **Contaminação parcial do treino da U-Net:** ela foi treinada com todas as frases do CETUC, inclusive as 665 que também aparecem no LapsBM. Como é uma máscara sem modelo de linguagem, o efeito esperado é pequeno, mas não foi medido.
 5. **Uma semente de treino**, sem barras de erro entre treinos, por causa do custo em CPU.
-6. **Um único reconhecedor** (Whisper `small`).
+6. **Um único reconhecedor** (Whisper `small`). Os dados de treino do Whisper não são públicos e o LapsBM está disponível na internet, então não se pode excluir que o Whisper o tenha visto. Isso afetaria igualmente todas as técnicas, inclusive "sem filtro", e não invalida a comparação entre elas.
 7. **Sem correção para comparações múltiplas.**
 8. **A fase original é reaproveitada**, o que limita qualquer método que só edite a magnitude.
 
