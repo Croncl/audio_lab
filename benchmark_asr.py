@@ -24,18 +24,37 @@ import pandas as pd
 import soundfile as sf
 
 import edp_lab as L
+import ruido_det
 from textutil import normalizar_texto
 
 FRENTES = ["nenhum", "perona_malik", "wiener", "wiener+pm", "pm_seletivo", "wiener+pm_sel", "unet", "unet+pm_sel"]
 KAPPA, DT, N_ITER, N_ITER_SEL = 10.0, 0.2, 3, 10
-CFG = {"tipo": "branco", "pool": []}   # pool: (locutor, audio) p/ babble
+CFG = {"tipo": "branco", "pool": [], "det": False}   # pool: (locutor, audio) p/ babble; det: ruido_det (protocolo v2)
+
+
+def lambda_mistura(frente):
+    """'mistura@0.5' -> 0.5 (peso do áudio realçado pela U-Net; 1 - λ fica com o original)."""
+    return float(frente.split("@", 1)[1]) if frente.startswith("mistura@") else None
 
 
 # ----------------------------------------------------------------------
-def aplicar_frente(y, frente):
-    """Aplica uma técnica de realce e devolve o áudio com o MESMO volume (RMS) da entrada."""
+def aplicar_frente(y, frente, cache=None):
+    """Aplica uma técnica de realce e devolve o áudio com o MESMO volume (RMS) da entrada.
+    `cache` (dict) guarda a saída da U-Net para reaproveitar entre 'unet' e 'mistura@λ' da mesma fala."""
     if frente == "nenhum":
         return y
+    lam = lambda_mistura(frente)
+    if lam is not None or frente == "unet":
+        if cache is None or "unet" not in cache:
+            from modelo import realcar
+            yu = realcar(CFG["unet"], y)
+            if cache is not None:
+                cache["unet"] = yu
+        yu = cache["unet"] if cache is not None else yu
+        if frente == "unet":
+            return L.igualar_nivel(y, yu)
+        # OA ("observation adding", Wang, Zhao e Qian, ICASSP 2025): λ·realçado + (1-λ)·original
+        return L.igualar_nivel(y, lam * yu + (1 - lam) * (y - y.mean()))
     if frente == "perona_malik":
         r = L.aplicar_edp(y, "perona_malik", kappa=KAPPA, dt=DT, n_iter=N_ITER)
     elif frente == "wiener":
@@ -73,10 +92,36 @@ def dist_edicao(a, b):
     return prev[-1]
 
 
-def escolher_falas(manifesto, split, por_locutor, seed=0):
+def contagem_ops(ref, hip):
+    """Alinhamento de Levenshtein: (substituições, remoções, inserções). S + D + I = distância."""
+    n, m = len(ref), len(hip)
+    d = [[(j, 0, 0, j) for j in range(m + 1)]]          # (custo, S, D, I)
+    for i in range(1, n + 1):
+        lin = [(i, 0, i, 0)]
+        for j in range(1, m + 1):
+            c, s_, d_, i_ = d[i - 1][j - 1]
+            sub = (c + (ref[i - 1] != hip[j - 1]), s_ + (ref[i - 1] != hip[j - 1]), d_, i_)
+            c, s_, d_, i_ = d[i - 1][j]
+            rem = (c + 1, s_, d_ + 1, i_)
+            c, s_, d_, i_ = lin[j - 1]
+            ins = (c + 1, s_, d_, i_ + 1)
+            lin.append(min(sub, rem, ins))
+        d.append(lin)
+    return d[n][m][1:]
+
+
+def escolher_falas(manifesto, split, por_locutor, seed=0, papel=None, splits="data/manifests/splits_v2.csv"):
+    """papel (laps_dev | laps_test): falas do splits_v2.csv; por_locutor <= 0 = todas."""
     df = pd.read_csv(manifesto)
-    df = df[df.split == split].copy()
-    df = df[df.texto_norm.fillna("").str.strip() != ""]
+    if papel:
+        ids = pd.read_csv(splits).query("papel == @papel").id
+        df = df[df.id.isin(set(ids))].copy()
+        assert len(df) == len(ids), f"{papel}: {len(ids)} ids no splits, {len(df)} no manifesto"
+    else:
+        df = df[df.split == split].copy()
+    df = df[df.texto_norm.fillna("").str.strip() != ""].sort_values("id")
+    if por_locutor <= 0:
+        return df.reset_index(drop=True)
     rng = np.random.default_rng(seed)
     partes = []
     for _, g in df.groupby("speaker"):
@@ -96,15 +141,27 @@ def rodar(asr, falas, frentes, snrs, log=print):
             y = y - y.mean()   # remove DC
             assert sr == L.SR, f"{f.wav}: esperado {L.SR} Hz, veio {sr}"
             if cond != "limpo":
-                y = L.adicionar_ruido_tipo(y, float(cond[3:]), CFG["tipo"], seed=1000 + i, pool=[p for sp, p in CFG["pool"] if sp != f.speaker])   # mesmo ruído p/ todas as frentes
+                pool = [p for sp, p in CFG["pool"] if sp != f.speaker]
+                if CFG["det"]:   # protocolo v2: semente por (id, tipo, SNR) e SNR real verificado
+                    y, _ = ruido_det.misturar(y, f.id, CFG["tipo"], float(cond[3:]), pool=pool)
+                else:
+                    y = L.adicionar_ruido_tipo(y, float(cond[3:]), CFG["tipo"], seed=1000 + i, pool=pool)   # mesmo ruído p/ todas as frentes
+            cache = {}
             for fr in frentes:
-                ye = aplicar_frente(y, fr)
+                t1 = time.perf_counter()
+                ye = aplicar_frente(y, fr, cache)
+                t_fr = time.perf_counter() - t1
                 t1 = time.perf_counter()
                 hip = normalizar_texto(asr(ye))
-                t_asr += time.perf_counter() - t1
+                t_w = time.perf_counter() - t1
+                t_asr += t_w
                 ref = f.texto_norm.split()
+                s_, d_, i_ = contagem_ops(ref, hip.split())
+                cr, ch = f.texto_norm.replace(" ", ""), hip.replace(" ", "")
                 linhas.append(dict(id=f.id, speaker=f.speaker, condicao=cond, frente=fr, ref=f.texto_norm, hip=hip,
-                                   erros=dist_edicao(ref, hip.split()), palavras=len(ref), dur_s=f.dur_s))
+                                   erros=s_ + d_ + i_, subs=s_, rems=d_, ins=i_, palavras=len(ref),
+                                   erros_car=dist_edicao(list(cr), list(ch)), caracteres=len(cr),
+                                   t_realce_s=t_fr, t_asr_s=t_w, dur_s=f.dur_s))
             if (i + 1) % 20 == 0 or i + 1 == len(falas):
                 feito = ci * len(falas) + i + 1
                 total = len(condicoes) * len(falas)
@@ -132,6 +189,10 @@ def resumir(df, frentes, boot=2000, seed=0):
             wer = 100 * e.sum() / p.sum()
             lo, hi = np.percentile(100 * e[idx].sum(1) / p[idx].sum(1), [2.5, 97.5])
             linha = dict(condicao=cond, frente=fr, falas=len(g), WER=wer, WER_ic_lo=lo, WER_ic_hi=hi)
+            if "erros_car" in g:
+                linha.update(CER=100 * g.erros_car.sum() / g.caracteres.sum(),
+                             S=100 * g.subs.sum() / p.sum(), D=100 * g.rems.sum() / p.sum(), I=100 * g.ins.sum() / p.sum(),
+                             fator_realce=g.t_realce_s.sum() / g.dur_s.sum())
             if base is not None and fr != "nenhum":
                 eb = base.erros.to_numpy()
                 delta = 100 * (e - eb).sum() / p.sum()
@@ -186,7 +247,12 @@ def main():
     ap.add_argument("--modelo", default="tiny", help="tiny | base | small | medium")
     ap.add_argument("--por-locutor", type=int, default=3)
     ap.add_argument("--snrs", type=float, nargs="+", default=[20, 10, 5, 0])
-    ap.add_argument("--frentes", nargs="+", default=FRENTES, choices=FRENTES)
+    ap.add_argument("--frentes", nargs="+", default=FRENTES, choices=FRENTES + ["mistura"],
+                    help="'mistura' = λ·unet + (1-λ)·original, um por valor de --lambdas")
+    ap.add_argument("--lambdas", type=float, nargs="+", default=[0.5], help="pesos da frente 'mistura'")
+    ap.add_argument("--papel", choices=["laps_dev", "laps_test"],
+                    help="protocolo v2: falas do splits_v2.csv e ruído de ruido_det (laps_test: usar UMA vez)")
+    ap.add_argument("--splits", default="data/manifests/splits_v2.csv")
     ap.add_argument("--beam", type=int, default=5)
     ap.add_argument("--threads", type=int, default=max(4, (os.cpu_count() or 8) // 2))
     ap.add_argument("--device", default="auto", choices=["auto", "cuda", "cpu"])
@@ -196,6 +262,9 @@ def main():
     a = ap.parse_args()
     if "nenhum" not in a.frentes:
         a.frentes = ["nenhum"] + a.frentes
+    if "mistura" in a.frentes:
+        k = a.frentes.index("mistura")
+        a.frentes[k:k + 1] = [f"mistura@{l:g}" for l in a.lambdas]
 
     modelo, disp = carregar_modelo(a.modelo, a.device, a.threads)
     print(f"Dispositivo: {disp}")
@@ -205,9 +274,10 @@ def main():
                                     without_timestamps=True)
         return " ".join(s.text.strip() for s in segs)
 
-    falas = escolher_falas(a.manifesto, a.split, a.por_locutor)
+    falas = escolher_falas(a.manifesto, a.split, a.por_locutor, papel=a.papel, splits=a.splits)
     CFG["tipo"] = a.ruido
-    if any(f.startswith("unet") for f in a.frentes):
+    CFG["det"] = a.papel is not None
+    if any(f.startswith(("unet", "mistura")) for f in a.frentes):
         import sys as _sys
         from pathlib import Path as _P
         _sys.path.insert(0, str(_P(__file__).resolve().parent / "treino"))
