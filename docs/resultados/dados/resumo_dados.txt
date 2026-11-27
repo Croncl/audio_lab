@@ -1,0 +1,34 @@
+             count  mean   std   min   25%   50%   75%    max
+papel                                                        
+laps_dev     200.0  4.41  0.70  2.72  3.92  4.27  4.78   7.34
+laps_test    500.0  4.72  0.80  2.73  4.10  4.61  5.29   7.85
+lora_dev     198.0  5.39  1.20  3.14  4.49  5.25  6.02   9.70
+lora_train  2128.0  5.06  1.63  2.24  4.04  4.74  5.60  17.66
+
+DC/desvio por papel (média de locutores):
+            mean   max
+papel                 
+laps_dev    2.53  6.50
+laps_test   3.05  6.64
+lora_dev    0.00  0.00
+lora_train  0.02  0.06
+
+SNR medido: 320 misturas, erro absoluto máximo 0.0000 dB
+                   mean  min  max
+tipo   snr_pedido                
+babble 0            0.0  0.0  0.0
+       5            0.0  0.0  0.0
+       10           0.0  0.0  0.0
+       20           0.0  0.0  0.0
+branco 0            0.0  0.0  0.0
+       5            0.0  0.0  0.0
+       10           0.0  0.0  0.0
+       20           0.0  0.0  0.0
+marrom 0            0.0  0.0  0.0
+       5            0.0  0.0  0.0
+       10           0.0 -0.0 -0.0
+       20           0.0  0.0  0.0
+rosa   0            0.0  0.0  0.0
+       5            0.0 -0.0 -0.0
+       10           0.0  0.0  0.0
+       20           0.0 -0.0 -0.0
