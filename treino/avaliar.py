@@ -21,6 +21,7 @@ RAIZ = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(RAIZ))
 sys.path.insert(0, str(RAIZ / "treino"))
 import edp_lab as L  # noqa: E402
+import ruido_det  # noqa: E402
 from modelo import carregar, realcar  # noqa: E402
 from registro import Registro  # noqa: E402
 
@@ -50,8 +51,10 @@ def pm_sel(y, pre=None, n_iter=10):
                          n_iter=n_iter)["y_out"]
 
 
-def aplicar_todos(yr, modelo, dev):
+def aplicar_todos(yr, modelo, dev, lambdas=(), com_pm=False):
     out = {"ruidoso": yr}
+    if com_pm:
+        out["pm_seletivo"] = pm_sel(yr)
     try:
         out["wiener"] = L.aplicar_edp(yr, "perona_malik", pre="wiener", n_iter=0)["y_out"]
     except Exception as e:                      # n_iter=0 pode não ser aceito
@@ -59,6 +62,8 @@ def aplicar_todos(yr, modelo, dev):
     out["wiener+pm_sel"] = pm_sel(yr, pre="wiener")
     out["unet"] = realcar(modelo, yr, dev)
     out["unet+pm_sel"] = pm_sel(out["unet"])
+    for lam in lambdas:   # OA (Wang, Zhao e Qian, ICASSP 2025): λ·realçado + (1-λ)·original
+        out[f"mistura@{lam:g}"] = lam * out["unet"] + (1 - lam) * yr
     return out
 
 
@@ -80,29 +85,46 @@ def main():
     ap.add_argument("--mlflow", action="store_true")
     ap.add_argument("--experimento", default="avaliacao")
     ap.add_argument("--nome", default="avaliacao_unet_v1")
+    ap.add_argument("--papel", choices=["laps_dev", "laps_test"],
+                    help="protocolo v2: todas as falas do papel (splits_v2.csv) e ruído de ruido_det")
+    ap.add_argument("--splits", default=str(RAIZ / "data/manifests/splits_v2.csv"))
+    ap.add_argument("--lambdas", type=float, nargs="*", default=[], help="métodos mistura@λ")
+    ap.add_argument("--pm-seletivo", action="store_true", help="inclui pm_seletivo sozinho")
     a = ap.parse_args()
 
     dev = "cuda" if torch.cuda.is_available() else "cpu"
     modelo, ck = carregar(a.modelo, dev)
     print(f"Dispositivo: {dev} | modelo da época {ck['epoca']} (val_loss {ck['val_loss']:.4f})")
 
-    df = pd.read_csv(a.manifesto).sort_values("id").groupby("speaker").head(1).head(a.n)
-    audios = []
+    df = pd.read_csv(a.manifesto).sort_values("id")
+    if a.papel:
+        ids = set(pd.read_csv(a.splits).query("papel == @a.papel").id)
+        df = df[df.id.isin(ids)]
+        assert len(df) == len(ids), f"{a.papel}: {len(ids)} ids no splits, {len(df)} no manifesto"
+    else:
+        df = df.groupby("speaker").head(1).head(a.n)
+    audios, ids_fala = [], []
     for r in df.itertuples():
         y, _ = sf.read(r.wav, dtype="float32")
-        y = y[: int(a.duracao * SR)]
+        y = y[: int(a.duracao * SR)] if a.duracao > 0 else y
         y = y - y.mean()          # o LapsBM tem DC grande; o treino também usa sinal sem DC
         audios.append((r.speaker, y * (0.9 / (np.max(np.abs(y)) + 1e-9))))
-    print(f"{len(audios)} falas (1 por locutor) | ruídos {a.ruidos} | SNRs {a.snrs}")
+        ids_fala.append(r.id)
+    print(f"{len(audios)} falas ({df.speaker.nunique()} locutores) | ruídos {a.ruidos} | SNRs {a.snrs}"
+          f"{' | protocolo v2: ' + a.papel if a.papel else ''}")
 
     linhas = []
     for tipo in a.ruidos:
         for snr in a.snrs:
             for i, (sp, y) in enumerate(audios):
                 pool = [p for s2, p in audios if s2 != sp]
-                yr = L.adicionar_ruido_tipo(y, snr, tipo, seed=1000 + i, pool=pool)
-                for nome, yo in aplicar_todos(yr, modelo, dev).items():
-                    linhas.append(dict(ruido=tipo, snr_entrada=snr, fala=i, metodo=nome, **metricas(y, yo)))
+                if a.papel:
+                    yr, _ = ruido_det.misturar(y, ids_fala[i], tipo, snr, pool=pool)
+                else:
+                    yr = L.adicionar_ruido_tipo(y, snr, tipo, seed=1000 + i, pool=pool)
+                for nome, yo in aplicar_todos(yr, modelo, dev, a.lambdas, a.pm_seletivo).items():
+                    linhas.append(dict(ruido=tipo, snr_entrada=snr, fala=i, id=ids_fala[i], metodo=nome,
+                                       **metricas(y, yo)))
             print(f"  {tipo} {snr:g} dB feito", flush=True)
 
     d = pd.DataFrame(linhas)
@@ -119,7 +141,9 @@ def main():
     dif = []
     for (tipo, snr), g in d.groupby(["ruido", "snr_entrada"]):
         p = g.pivot(index="fala", columns="metodo", values=["SNR", "STOI"])
-        for a_, b_ in [("unet", "wiener+pm_sel"), ("unet+pm_sel", "unet"), ("unet", "ruidoso")]:
+        pares = [("unet", "wiener+pm_sel"), ("unet+pm_sel", "unet")]
+        pares += [(m_, "ruidoso") for m_ in p["SNR"].columns if m_ != "ruidoso"]
+        for a_, b_ in pares:
             if a_ in p["SNR"] and b_ in p["SNR"]:
                 for m in ("SNR", "STOI"):
                     x = (p[m][a_] - p[m][b_]).to_numpy()
