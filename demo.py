@@ -27,15 +27,24 @@ from textutil import normalizar_texto  # noqa: E402
 VERSOES = [("nenhum", "Sem filtro"), ("unet", "U-Net"), ("mistura@0.5", "Mistura 0,5")]
 
 
-def gravar(seg):
+def gravar(seg, destino):
+    """Grava do microfone padrão: sounddevice, se instalado; senão pw-record (PipeWire, já vem no Debian)."""
+    input(f"Pressione ENTER e fale por {seg:g} s...")
     try:
         import sounddevice as sd
-    except Exception as e:
-        raise SystemExit(f"Gravação indisponível ({e}). Grave com outro programa e passe o .wav.")
-    input(f"Pressione ENTER e fale por {seg:g} s...")
-    y = sd.rec(int(seg * L.SR), samplerate=L.SR, channels=1, dtype="float32")
-    sd.wait()
-    return y[:, 0]
+        y = sd.rec(int(seg * L.SR), samplerate=L.SR, channels=1, dtype="float32")
+        sd.wait()
+        return y[:, 0]
+    except ImportError:
+        import subprocess
+        subprocess.run(["timeout", f"{seg:g}", "pw-record", "--rate", str(L.SR), "--channels", "1",
+                        "--format", "s16", str(destino)], check=False)
+        y, sr = sf.read(destino, dtype="float32")
+        if y.ndim > 1:
+            y = y.mean(axis=1)
+        if len(y) < 0.5 * L.SR:
+            raise SystemExit("Gravação vazia: confira o microfone padrão (pactl info | grep 'Default Source').")
+        return y
 
 
 def pool_babble(n=40):
@@ -57,16 +66,16 @@ def main():
     if not a.audio and not a.gravar:
         ap.error("passe um arquivo de áudio ou --gravar SEG")
 
+    out = Path(a.saida)
+    out.mkdir(parents=True, exist_ok=True)
     if a.gravar:
-        y = gravar(a.gravar)
+        y = gravar(a.gravar, out / "gravacao.wav")
         origem = f"gravação de {a.gravar:g} s"
     else:
         import librosa
         y = librosa.load(a.audio, sr=L.SR, mono=True)[0].astype(np.float32)
         origem = a.audio
     y = y - y.mean()
-    out = Path(a.saida)
-    out.mkdir(parents=True, exist_ok=True)
     sf.write(out / "0_original.wav", y, L.SR)
 
     if a.ruido:
