@@ -130,9 +130,9 @@ def escolher_falas(manifesto, split, por_locutor, seed=0, papel=None, splits="da
     return pd.concat(partes).reset_index(drop=True)
 
 
-def rodar(asr, falas, frentes, snrs, log=print):
+def rodar(asr, falas, frentes, snrs, log=print, com_limpo=True):
     """asr: função(audio float32 16 kHz) -> texto. Retorna DataFrame (falas × condição × frente)."""
-    condicoes = ["limpo"] + [f"snr{s}" for s in snrs]
+    condicoes = (["limpo"] if com_limpo else []) + [f"snr{s}" for s in snrs]
     linhas, t_asr = [], 0.0
     t0 = time.perf_counter()
     for ci, cond in enumerate(condicoes):
@@ -253,6 +253,7 @@ def main():
     ap.add_argument("--papel", choices=["laps_dev", "laps_test"],
                     help="protocolo v2: falas do splits_v2.csv e ruído de ruido_det (laps_test: usar UMA vez)")
     ap.add_argument("--splits", default="data/manifests/splits_v2.csv")
+    ap.add_argument("--sem-limpo", action="store_true", help="não roda a condição limpo (já medida em outra rodada)")
     ap.add_argument("--beam", type=int, default=5)
     ap.add_argument("--threads", type=int, default=max(4, (os.cpu_count() or 8) // 2))
     ap.add_argument("--device", default="auto", choices=["auto", "cuda", "cpu"])
@@ -286,7 +287,7 @@ def main():
     if a.ruido == "babble":
         CFG["pool"] = [(r.speaker, (lambda x: x - x.mean())(sf.read(r.wav, dtype="float32")[0])) for r in falas.itertuples()]
     print(f"{len(falas)} falas ({falas.speaker.nunique()} locutores) | modelo {a.modelo} | frentes {a.frentes} | SNRs {a.snrs}")
-    df = rodar(asr, falas, a.frentes, [int(s) if float(s).is_integer() else s for s in a.snrs])
+    df = rodar(asr, falas, a.frentes, [int(s) if float(s).is_integer() else s for s in a.snrs], com_limpo=not a.sem_limpo)
 
     out = Path(a.saida)
     out.mkdir(parents=True, exist_ok=True)
@@ -295,7 +296,7 @@ def main():
     resumo.to_csv(out / f"resumo_{a.modelo}.csv", index=False)
     grafico(resumo, out / f"wer_{a.modelo}.png", a.modelo)
 
-    dur = falas.dur_s.sum() * len(a.frentes) * (1 + len(a.snrs))
+    dur = falas.dur_s.sum() * len(a.frentes) * ((not a.sem_limpo) + len(a.snrs))
     print(f"\nTempo de reconhecimento: {df.attrs['tempo_asr_s'] / 60:.1f} min para {dur / 60:.0f} min de áudio "
           f"(fator {df.attrs['tempo_asr_s'] / dur:.2f}x)")
     print("\n=== WER (%) — linhas: técnica | colunas: condição ===")

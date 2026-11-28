@@ -159,7 +159,21 @@ Entre as EDPs sozinhas (ruído branco a 10 dB; `docs/resultados/benchmark_qualid
 "Piora" indica IC 95% da diferença para "sem filtro" acima de zero. Nenhuma técnica reduziu o WER com ruído. No áudio limpo, a U-Net deu 8,5% → 7,4% com IC [−2,3; −0,1], mas na reprodução de 24/11 o mesmo efeito saiu com IC [−2,4; +0,1], que inclui o zero: é indício, não resultado.
 
 ### 6.2 Ajuste da mistura no `laps_dev`
-**[PENDENTE: tabela de WER por λ ∈ {0,3; 0,5; 0,7}, U-Net e sem filtro; limpo e 10/5/0 dB; branco e babble; 200 falas. Fonte: `resultados_asr/dev_lambda_*`. λ escolhido e por quê.]**
+WER % no `laps_dev` (200 falas, 10 locutores; Whisper `small`; `docs/resultados/dev_lambda/resumo_*.csv`). Entre colchetes, a diferença para "sem filtro" com IC 95%; em negrito, IC que não inclui zero.
+
+| Técnica | Limpo | Branco 10 | Branco 5 | Branco 0 | Babble 10 | Babble 5 | Babble 0 | Média com ruído |
+|---|---|---|---|---|---|---|---|---|
+| sem filtro | 7,6 | 11,9 | 20,2 | 40,6 | 10,5 | 17,8 | 59,5 | 26,73 |
+| U-Net | 7,3 | 13,2 | **25,2** [+5,0] | **48,8** [+8,2] | 10,9 | **25,5** [+7,7] | **72,6** [+13,1] | 32,69 |
+| mistura λ = 0,3 | 7,6 | **10,3** [−1,6] | 19,6 | **38,4** [−2,2] | 10,1 | 17,1 | **56,4** [−3,1] | 25,32 |
+| mistura λ = 0,5 | 7,4 | **10,0** [−1,9] | 18,9 | **37,1** [−3,5] | 9,8 | 18,0 | 56,9 | **25,13** |
+| mistura λ = 0,7 | 7,3 | 10,7 | 19,5 | 38,3 | 9,9 | 17,3 | 56,9 | 25,43 |
+
+**Escolha: λ = 0,5**, pelo critério de menor WER médio nas seis condições com ruído. As diferenças entre os três valores de λ são pequenas (25,13 a 25,43) e o resultado não é sensível à escolha. O λ foi congelado antes de abrir o `laps_test`.
+
+**Leitura.** A U-Net sozinha repete o padrão dos resultados de desenvolvimento: piora o WER com 5 e 0 dB nos dois ruídos. A mistura com o original inverte o efeito: nas três versões, o WER fica abaixo de "sem filtro" em todas as condições com ruído, com IC excluindo zero em parte delas. Como o λ foi escolhido nestes mesmos dados e há várias comparações, esses números são otimistas: a confirmação vem do `laps_test` (seção 6.3).
+
+**Por que a U-Net piora: as remoções.** Com babble a 0 dB, a decomposição do erro mostra que a U-Net quase dobra as **remoções** (palavras que o Whisper deixou de reconhecer), de 11,4% para 20,1%, enquanto as inserções ficam iguais (10,4% e 10,3%). Isso apoia a hipótese de que a máscara apaga trechos de fala. A mistura devolve essas palavras (remoções de 10,7%).
 
 ### 6.3 Avaliação final no `laps_test` (500 falas, aberto uma vez)
 **[PENDENTE: WER, CER e S/D/I por condição para sem filtro, PM seletivo, Wiener+PM seletivo, U-Net e mistura com o λ escolhido; branco, babble e marrom (não visto). Qualidade SNR/STOI no mesmo conjunto.]**
