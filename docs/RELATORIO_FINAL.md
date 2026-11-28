@@ -1,6 +1,6 @@
 # Ouvir não é entender: redução de ruído antes do reconhecimento de fala em português, só com CPU
 
-**Autor:** Cristovão Lacerda Cronje
+**Autor:** Cristovão Lacerda Cronje (com auxílio de IA: Claude, da Anthropic; ver Declaração de uso de inteligência artificial)
 **Disciplina:** Aprendizado Profundo, Bacharelado em Tecnologia da Informação
 **Data:** 30/11/2026
 **Código e dados de resultado:** https://github.com/Croncl/audio_lab
@@ -232,7 +232,7 @@ Whisper `small` em int8 com 16 threads: 3,4 min para 22 min de áudio, fator 0,1
 
 ## Declaração de uso de inteligência artificial
 
-**[REVISAR PELA EQUIPE: ajustar ao uso real.]** Este trabalho foi desenvolvido com o auxílio do assistente de IA Claude (Anthropic), usado no chat e no Claude Code. A ferramenta apoiou o planejamento, a escrita e a adaptação de scripts de avaliação e de figuras, a execução dos experimentos na máquina da equipe e a redação e revisão de trechos deste relatório. As decisões de método, a verificação dos resultados (todos os números vêm de arquivos de resultado do repositório) e a responsabilidade pelo conteúdo são da equipe.
+Este trabalho foi desenvolvido com o auxílio do assistente de IA Claude (Anthropic), usado no chat e no Claude Code. A ferramenta apoiou o planejamento, a escrita e a adaptação de scripts de avaliação e de figuras, a execução dos experimentos na máquina do autor e a redação e revisão de trechos deste relatório. As decisões de método, a verificação dos resultados (todos os números vêm de arquivos de resultado do repositório) e a responsabilidade pelo conteúdo são do autor.
 
 ---
 
