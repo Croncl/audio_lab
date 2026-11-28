@@ -1,11 +1,11 @@
 # CONTEXTO MESTRE v2.0: Audio Lab, Ouvir não é entender
-Atualizado em 27/11/2026. Substitui a v1.3. Pode mudar conforme o planejamento.
+Atualizado em 28/11/2026. Substitui a v1.3. Pode mudar conforme o planejamento.
 Código e resultados: https://github.com/Croncl/audio_lab (branch `master`).
 
 ## 1. Projeto
 Disciplina de Aprendizado Profundo. Redução de ruído e reconhecimento de fala (ASR) em pt-BR, só com CPU.
 **Pergunta:** reduzir o ruído antes do Whisper diminui o erro de transcrição?
-**Conclusão atual:** melhorar o sinal não implica reconhecer melhor.
+**Conclusão:** melhorar o sinal não implica reconhecer melhor. Realce puro piora o Whisper; misturar 0,5·U-Net + 0,5·original dá ganho pequeno e claro (confirmado no `laps_test`).
 
 ## 2. Requisitos e prazos
 Problema real, IA efetiva, dados documentados, produto funcional, relatório técnico-científico, apresentação com demonstração.
@@ -18,8 +18,26 @@ Problema real, IA efetiva, dados documentados, produto funcional, relatório té
 - ASR com faster-whisper `small` e intervalo de confiança de 95%; scripts de gravação e transcrição (testar antes da demonstração).
 - Dados FalaBrasil: LapsBM (35 locutores, 700 falas) e CETUC; nova divisão sem vazamento (`splits_v2.csv`) e ruído determinístico.
 - Relatório base: `docs/RELATORIO.md` (tem tabelas antigas marcadas como obsoletas: não reutilizar).
+- **Relatório final: `docs/RELATORIO_FINAL.docx`, editado direto no Word pelo autor** (o `.md` é só a versão de partida; `gerar_docx.py` não sobrescreve sem `--forcar`).
+- Avaliação final no `laps_test` feita em 28/11 (500 falas, aberto uma vez): `docs/resultados/test_v2/` (`juntar_laps_test.py`).
+- Figuras: `docs/figuras/` (`figura_espectrogramas.py`, `figuras_resultados.py`). Demonstração: `demo.py`.
 
-## 4. Resultados que podem ser citados (reproduzidos em 24/11)
+## 4. Resultados que podem ser citados
+**Final, `laps_test` (500 falas, 25 locutores; `docs/resultados/test_v2/resumo_*.csv`), WER %:**
+
+| Condição | Sem filtro | U-Net | Mistura 0,5 |
+|---|---|---|---|
+| limpo | 6,4 | 6,2 | 6,6 (sem diferença clara) |
+| branco 0 dB | 33,1 | 40,9 (piora) | 29,5 (melhora) |
+| babble 5 dB | 17,9 | 24,7 (piora) | 16,8 (melhora) |
+| babble 0 dB | 54,8 | 70,7 (piora) | 50,5 (melhora) |
+
+- A mistura melhora em todas as condições de branco/babble ≤ 10 dB (IC exclui zero); ganho relativo de 6% a 12%. λ = 0,5 escolhido no `laps_dev` (`docs/resultados/dev_lambda/`).
+- Babble 0 dB, remoções: sem filtro 11,9; U-Net 18,1; mistura 9,4.
+- Ruído marrom quase não afeta o Whisper (WER 6,2–6,6 mesmo a 0 dB): não serve para avaliar generalização.
+- Custo do realce (fator de tempo real): U-Net 0,008; Whisper `small` 0,150.
+
+**Desenvolvimento (reproduzidos em 24/11):**
 ASR (`small`, 70 falas): WER 8,5% no limpo; 38,4% (branco, 0 dB); 53,8% (várias vozes, 0 dB).
 - Nenhuma técnica reduziu o WER com ruído. U-Net com várias vozes a 0 dB: 53,8% -> 70,1% (+16,3 pontos).
 - No limpo, U-Net: 8,5% -> 7,4%, com intervalo quase tocando zero (indício, não prova).
