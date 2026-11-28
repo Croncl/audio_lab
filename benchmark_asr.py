@@ -246,7 +246,7 @@ def main():
     ap.add_argument("--split", default="test")
     ap.add_argument("--modelo", default="tiny", help="tiny | base | small | medium")
     ap.add_argument("--por-locutor", type=int, default=3)
-    ap.add_argument("--snrs", type=float, nargs="+", default=[20, 10, 5, 0])
+    ap.add_argument("--snrs", type=float, nargs="*", default=[20, 10, 5, 0], help="vazio + sem --sem-limpo = só limpo")
     ap.add_argument("--frentes", nargs="+", default=FRENTES, choices=FRENTES + ["mistura"],
                     help="'mistura' = λ·unet + (1-λ)·original, um por valor de --lambdas")
     ap.add_argument("--lambdas", type=float, nargs="+", default=[0.5], help="pesos da frente 'mistura'")
