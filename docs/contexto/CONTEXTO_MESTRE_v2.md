@@ -102,7 +102,7 @@ LoRA com ruído (com controle só em áudio limpo e avaliação no limpo antes/d
 - Decisão nova: atualizar este arquivo.
 
 ## 10. Apresentação final (04/12)
-Será feita em HTML, em etapa posterior, com um modelo que o usuário fornecerá.
+Feita em HTML a partir do modelo do usuário (28/11): `apresentacao/fonte.html` → `apresentacao/gerar_apresentacao.py` → `apresentacao/audio_lab_apresentacao.html` (arquivo único, offline). Só tema claro; cronômetro no canto (T inicia/pausa); notas do apresentador (N); 13 slides.
 **O assistente entrega:**
 1. Conteúdo slide a slide.
 2. Um prompt completo, com todas as informações, para gerar a apresentação a partir do modelo.
