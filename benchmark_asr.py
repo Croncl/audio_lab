@@ -203,6 +203,12 @@ def resumir(df, frentes, boot=2000, seed=0):
     return pd.DataFrame(linhas)
 
 
+# cores dos gráficos de WER (mesmas de figuras_resultados.py; paleta validada para daltonismo)
+CORES_GRAF = {"nenhum": "#8a8985", "pm_seletivo": "#00b894", "wiener+pm_sel": "#6a4ce2", "unet": "#f47230",
+              "mistura": "#257de0"}
+ROT_GRAF = {"nenhum": "Sem filtro", "unet": "U-Net", "wiener+pm_sel": "Wiener + PM seletivo"}
+
+
 def grafico(resumo, saida, modelo):
     import matplotlib.pyplot as plt
     cond = list(dict.fromkeys(resumo.condicao))
@@ -210,9 +216,11 @@ def grafico(resumo, saida, modelo):
     fig, ax = plt.subplots(figsize=(8, 4.5))
     for fr in dict.fromkeys(resumo.frente):
         d = resumo[resumo.frente == fr].set_index("condicao").loc[cond]
-        cor = L.CORES_VAR.get("ruidoso" if fr == "nenhum" else fr, "#52514e")
+        cor = CORES_GRAF.get(fr) or CORES_GRAF.get(fr.split("@")[0]) or L.CORES_VAR.get(fr, "#52514e")
+        rot_fr = ROT_GRAF.get(fr) or (f"Mistura {fr.split('@')[1].replace('.', ',')}" if "@" in fr
+                                      else L.ROTULOS_VAR.get(fr, fr))
         ax.errorbar(range(len(cond)), d.WER, yerr=[d.WER - d.WER_ic_lo, d.WER_ic_hi - d.WER], color=cor, lw=2,
-                    marker="o", ms=5, capsize=3, label=L.ROTULOS_VAR.get(fr, "Sem realce" if fr == "nenhum" else fr))
+                    marker="o", ms=5, capsize=3, label=rot_fr)
     ax.set_xticks(range(len(cond)), rot)
     ax.set_xlabel("Condição (SNR do ruído branco adicionado)")
     ax.set_ylabel("WER (%)  ↓")
