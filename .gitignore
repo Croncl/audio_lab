@@ -37,3 +37,5 @@ resultados_unet/por_fala.csv
 resultados_unet/
 exploracao_tar.txt
 inspecao_hf.txt
+demo_saida/
+docs/RELATORIO_FINAL.docx
