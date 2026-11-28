@@ -9,7 +9,7 @@
 
 ## Resumo
 
-Transcrever fala gravada em ambientes ruidosos continua difícil quando só se dispõe de CPU e não se quer enviar o áudio para a nuvem. Uma ideia comum é limpar o áudio antes de transcrever. Este trabalho testa essa ideia em português brasileiro com o reconhecedor Whisper (`small`, via faster-whisper) e quatro famílias de pré-processamento: equações diferenciais parciais (EDPs) de difusão aplicadas ao espectrograma (calor e Perona-Malik, inclusive uma variante seletiva), filtro de Wiener, uma U-Net de máscara treinada no projeto (1,9 milhão de parâmetros, 30 épocas em CPU) e a mistura do áudio realçado com o original. Os dados são os corpora públicos LapsBM e CETUC (FalaBrasil), com ruído sintético branco, de várias vozes (babble) e marrom (não visto no treino), e uma divisão sem vazamento de locutor nem de frase. A U-Net é a melhor técnica em qualidade do sinal: com ruído branco a 0 dB, eleva o SNR de 0 para 10,4 dB e o STOI de 0,572 para 0,704. Mesmo assim, **nenhuma técnica de realce reduziu o erro de palavras (WER) do Whisper com ruído**. Com várias vozes a 0 dB, a U-Net piorou o WER de 53,8% para 70,1%. **[PENDENTE: frase sobre a mistura e sobre a avaliação final no `laps_test`.]** A conclusão é que melhorar o sinal não implica reconhecer melhor, de acordo com a literatura recente (WANG; ZHAO; QIAN, 2025; O'SHAUGHNESSY, 2024).
+Transcrever fala gravada em ambientes ruidosos continua difícil quando só se dispõe de CPU e não se quer enviar o áudio para a nuvem. Uma ideia comum é limpar o áudio antes de transcrever. Este trabalho testa essa ideia em português brasileiro com o reconhecedor Whisper (`small`, via faster-whisper) e quatro famílias de pré-processamento: equações diferenciais parciais (EDPs) de difusão aplicadas ao espectrograma (calor e Perona-Malik, inclusive uma variante seletiva), filtro de Wiener, uma U-Net de máscara treinada no projeto (1,9 milhão de parâmetros, 30 épocas em CPU) e a mistura do áudio realçado com o original. Os dados são os corpora públicos LapsBM e CETUC (FalaBrasil), com ruído sintético branco, de várias vozes (babble) e marrom (não visto no treino), e uma divisão sem vazamento de locutor nem de frase. A U-Net é a melhor técnica em qualidade do sinal: com ruído branco a 0 dB, eleva o SNR de 0 para 10,4 dB e o STOI de 0,572 para 0,704. Mesmo assim, **nenhuma técnica de realce usada sozinha reduziu o erro de palavras (WER) do Whisper com ruído**. Com várias vozes a 0 dB, a U-Net piorou o WER de 53,8% para 70,1% nos dados de desenvolvimento. Misturar metade do áudio da U-Net com metade do original (λ = 0,5, escolhido no `laps_dev`) inverte o efeito: na avaliação final, em 500 falas de 25 locutores nunca usados em escolhas, a mistura reduziu o WER em todas as condições com ruído branco ou babble de 10 dB para baixo, com intervalo de confiança excluindo zero (babble a 0 dB: 54,8% -> 50,5%; branco a 0 dB: 33,1% -> 29,5%), enquanto a U-Net sozinha piorou (70,7% e 40,9%). O ganho é modesto (−6% a −12% relativos). A conclusão é que melhorar o sinal não implica reconhecer melhor, de acordo com a literatura recente (WANG; ZHAO; QIAN, 2025; O'SHAUGHNESSY, 2024).
 
 **Palavras-chave:** reconhecimento de fala; realce de fala; U-Net; Whisper; equações diferenciais parciais; português brasileiro.
 
@@ -176,10 +176,44 @@ WER % no `laps_dev` (200 falas, 10 locutores; Whisper `small`; `docs/resultados/
 **Por que a U-Net piora: as remoções.** Com babble a 0 dB, a decomposição do erro mostra que a U-Net quase dobra as **remoções** (palavras que o Whisper deixou de reconhecer), de 11,4% para 20,1%, enquanto as inserções ficam iguais (10,4% e 10,3%). Isso apoia a hipótese de que a máscara apaga trechos de fala. A mistura devolve essas palavras (remoções de 10,7%).
 
 ### 6.3 Avaliação final no `laps_test` (500 falas, aberto uma vez)
-**[PENDENTE: WER, CER e S/D/I por condição para sem filtro, PM seletivo, Wiener+PM seletivo, U-Net e mistura com o λ escolhido; branco, babble e marrom (não visto). Qualidade SNR/STOI no mesmo conjunto.]**
+Rodada única, com tudo congelado antes: técnicas, λ = 0,5, semente do ruído e modelo. São 500 falas de 25 locutores (39,3 min de áudio), em 12 condições e 5 técnicas. Fonte: `docs/resultados/test_v2/resumo_{branco,babble,marrom}.csv` (gerados por `juntar_laps_test.py`); qualidade em `docs/resultados/test_v2/qualidade_resumo.csv`. Δ = diferença de WER, em pontos, contra "sem filtro", com IC 95% por bootstrap pareado; ↓ = melhora com IC excluindo zero, ↑ = piora com IC excluindo zero.
+
+**WER (%) no `laps_test`.** No limpo: sem filtro 6,4; PM seletivo 6,4; Wiener+PM seletivo 6,6; U-Net 6,2; mistura 6,6 (nenhuma diferença clara).
+
+| Ruído | SNR | Sem filtro | PM seletivo | Wiener+PM sel. | U-Net | Mistura 0,5 |
+|---|---|---|---|---|---|---|
+| branco | 20 | 7,2 | 7,0 | 7,1 | 7,4 | 6,9 |
+| branco | 10 | 10,0 | 10,3 | 10,5 | 11,1 ↑ | 9,3 ↓ |
+| branco | 5 | 17,1 | 16,3 | 16,6 | 20,6 ↑ | 15,1 ↓ |
+| branco | 0 | 33,1 | 32,0 | 35,6 ↑ | 40,9 ↑ | 29,5 ↓ |
+| babble | 20 | 6,7 | 6,4 | 6,5 | 6,4 | 6,3 ↓ |
+| babble | 10 | 9,3 | 9,4 | 10,6 ↑ | 10,6 ↑ | 8,7 ↓ |
+| babble | 5 | 17,9 | 18,8 ↑ | 21,6 ↑ | 24,7 ↑ | 16,8 ↓ |
+| babble | 0 | 54,8 | 56,0 | 64,3 ↑ | 70,7 ↑ | 50,5 ↓ |
+| marrom | 10 | 6,6 | 6,4 | 6,6 | 6,5 | 6,4 |
+| marrom | 5 | 6,2 | 6,5 | 6,8 ↑ | 6,4 | 6,2 |
+| marrom | 0 | 6,5 | 6,1 ↓ | 6,8 | 6,6 | 6,4 |
+
+**Δ da mistura contra sem filtro (pontos, IC 95%):** branco 10 dB −0,77 [−1,41; −0,18]; 5 dB −2,01 [−2,96; −0,99]; 0 dB −3,55 [−4,92; −2,21]; babble 20 dB −0,39 [−0,78; −0,02]; 10 dB −0,54 [−1,09; −0,04]; 5 dB −1,08 [−1,88; −0,31]; 0 dB −4,31 [−6,24; −2,54]. Em termos relativos, a redução foi de 7,7%, 11,7% e 10,7% (branco 10, 5 e 0 dB) e de 5,8%, 6,1% e 7,9% (babble 10, 5 e 0 dB). **Δ da U-Net:** de +1,00 (branco 10 dB) a +15,86 [+13,28; +18,63] (babble 0 dB).
+
+**Decomposição do erro (babble a 0 dB, % das palavras de referência).** Sem filtro: S 32,9 / D 11,9 / I 10,0. U-Net: 41,2 / 18,1 / 11,4. Mistura: 31,6 / 9,4 / 9,5. Repete-se o padrão do `laps_dev`: a U-Net aumenta muito as remoções (palavras perdidas), e a mistura as reduz abaixo de "sem filtro". O CER segue o mesmo sentido (sem filtro 35,0%, U-Net 48,4%, mistura 31,0%).
+
+**Ruído marrom (não visto no treino da U-Net).** O Whisper praticamente não é afetado: o WER fica entre 6,2% e 6,6% mesmo a 0 dB, contra 6,4% no limpo. Uma explicação provável, não testada à parte, é que o ruído marrom concentra a energia nas frequências mais baixas, abaixo da maior parte da informação da fala, e o SNR é medido na banda inteira. Por isso esta condição não permite avaliar a generalização das técnicas para ASR. Os dois "efeitos" com IC excluindo zero (PM seletivo −0,46 a 0 dB; Wiener+PM +0,58 a 5 dB) têm menos de 1 ponto e, entre cerca de 50 comparações sem correção, são compatíveis com acaso.
+
+**Qualidade do sinal no `laps_test`** (SNR em dB / STOI; `qualidade_resumo.csv`):
+
+| Ruído | Entrada | Sem filtro | PM seletivo | Wiener+PM sel. | U-Net | Mistura 0,5 |
+|---|---|---|---|---|---|---|
+| branco | 0 dB | 0,0 / 0,60 | 2,0 / 0,62 | 8,7 / 0,64 | 10,4 / 0,74 | 5,0 / 0,66 |
+| branco | 10 dB | 10,0 / 0,79 | 11,6 / 0,80 | 15,8 / 0,81 | 14,9 / 0,85 | 13,6 / 0,82 |
+| babble | 0 dB | 0,0 / 0,55 | 0,4 / 0,55 | 1,3 / 0,55 | 4,4 / 0,61 | 2,8 / 0,59 |
+| babble | 10 dB | 10,0 / 0,78 | 10,1 / 0,78 | 10,9 / 0,78 | 12,4 / 0,83 | 12,0 / 0,81 |
+| marrom | 0 dB | 0,0 / 0,97 | 0,1 / 0,96 | 0,3 / 0,94 | 15,5 / 0,94 | 5,6 / 0,97 |
+
+A U-Net continua a melhor em SNR e STOI com branco e babble, e a mistura fica no meio do caminho entre ela e o sinal sem filtro. Mesmo assim, é a mistura, e não a U-Net, que reduz o WER. A ordem das técnicas pela qualidade do sinal não é a ordem pelo erro de transcrição.
 
 ### 6.4 Custo em CPU
-Whisper `small` em int8 com 16 threads: 3,4 min para 22 min de áudio, fator 0,15 (`docs/resultados/m00_reproducao.md`). **[PENDENTE: fator de tempo real do realce por técnica, do `laps_test`.]**
+Whisper `small` em int8 com 16 threads: 3,4 min para 22 min de áudio, fator 0,15 (`docs/resultados/m00_reproducao.md`). No `laps_test` (branco a 5 dB, 2.358 s de áudio, 16 threads; `resultados_asr/test/branco_5/falas_small.csv`), o realce custa uma fração pequena da transcrição. Fator de tempo real do realce: PM seletivo 0,006; Wiener+PM seletivo 0,005; U-Net 0,008. A mistura reaproveita a saída da U-Net, então custa o mesmo que ela (0,008) mais uma soma. O Whisper `small` tem fator 0,150 em todas as técnicas. Na demonstração, uma fala de 4,1 s levou 0,07 s de U-Net e cerca de 0,6 s de Whisper por versão.
 
 ---
 
@@ -189,15 +223,22 @@ Whisper `small` em int8 com 16 threads: 3,4 min para 22 min de áudio, fator 0,1
 
 **H2 (U-Net) se confirmou para o sinal e não para o reconhecimento.** A U-Net é a melhor técnica em SNR e STOI com ruído forte e é a que mais piora o WER com várias vozes (+16,3 pontos a 0 dB). Hipóteses para essa contradição aparente, não testadas: (a) o Whisper foi treinado com muito áudio ruidoso e já separa a fala do ruído melhor que uma máscara que só atenua; (b) a máscara introduz artefatos (fala "esburacada", ruído musical) que o Whisper não viu no treino; (c) com babble, fala e ruído ocupam o mesmo espectro, então a máscara apaga também partes da fala, e uma palavra faltando custa mais ao reconhecedor que um ruído constante. Esse padrão concorda com Wang, Zhao e Qian (2025) e com O'Shaughnessy (2024).
 
-**H3 (mistura).** **[PENDENTE: resultado do `laps_dev` e do `laps_test`.]**
+**H3 (mistura) se confirmou, com ganho modesto.** No `laps_dev`, λ = 0,5 teve o menor WER médio com ruído (25,13% contra 26,73% sem filtro e 32,69% com a U-Net). No `laps_test`, aberto uma única vez com λ congelado, a mistura reduziu o WER em todas as condições de branco e babble a 10 dB ou menos, sempre com IC excluindo zero, e não piorou o limpo de forma clara (+0,23 [−0,13; +0,58]). A decomposição do erro sugere o mecanismo: a máscara da U-Net apaga trechos de fala (as remoções quase dobram em babble a 0 dB), e devolver metade do sinal original repõe essas pistas, mantendo parte da atenuação do ruído. É o mesmo efeito relatado por Wang, Zhao e Qian (2025) para o Whisper em inglês, aqui reproduzido em português com outro modelo de realce. O ganho relativo (6% a 12%) ficou perto, mas só em parte acima, do critério inicial de −10%.
 
-**SNR e STOI não preveem o WER.** Elas medem a distância ao sinal limpo, que é o que interessa ao ouvido humano, mas não o que interessa ao reconhecedor. Para quem transcreve, a recomendação prática é não aplicar realce antes do Whisper **[PENDENTE: ou aplicar a mistura, se o `laps_test` confirmar]**.
+**SNR e STOI não preveem o WER.** Elas medem a distância ao sinal limpo, que é o que interessa ao ouvido humano, mas não o que interessa ao reconhecedor. Para quem transcreve, a recomendação prática é não entregar ao Whisper o áudio realçado puro. Se houver realce, ele deve ser misturado ao original (λ ≈ 0,5), o que deu um ganho pequeno e consistente com branco e babble, a custo desprezível perto do próprio Whisper. Sem ruído, ou com ruído que quase não atrapalha o Whisper (marrom), não há ganho, e o realce pode ser omitido.
 
 ---
 
 ## 8. Produto
 
-**[PENDENTE: descrever o fluxo de demonstração, gravar ou carregar áudio, transcrever (opcionalmente com realce), com os comandos e o tempo medido; testar com uma gravação real antes da apresentação.]** Scripts existentes: `gravar.py` (gravação) e `transcrever.py` (transcrição local em CPU).
+O produto é o script `demo.py`, que roda tudo localmente em CPU. Ele grava do microfone (`--gravar SEG`, via `sounddevice` ou, se ausente, `pw-record` do PipeWire) ou carrega um arquivo de áudio, converte para 16 kHz mono e, opcionalmente, adiciona ruído controlado (`--ruido branco|babble|marrom --snr X`; o babble usa falas do `laps_dev`, nunca do `laps_test`). Depois transcreve três versões com o Whisper `small`: sem filtro, U-Net e mistura 0,5. Para cada uma, mostra o texto, o tempo de realce e de transcrição e, se for dada a frase correta (`--referencia`), o WER. Também salva um `.wav` de cada versão, para ouvir, e os espectrogramas lado a lado na mesma escala de cor.
+
+```
+.venv/bin/python demo.py --gravar 6 --ruido babble --snr 5 --referencia "frase dita"
+.venv/bin/python demo.py fala.wav --ruido branco --snr 0
+```
+
+Exemplo medido (fala do `laps_dev` de 4,1 s, babble a 0 dB): 5,6 s no total, incluindo carregar os modelos; U-Net 0,07 s e Whisper cerca de 0,6 s por versão. Numa única fala, o resultado varia: neste exemplo, a mistura (70%) ficou entre sem filtro (60%) e U-Net (80%). O efeito médio só aparece no conjunto de 500 falas (seção 6.3), o que deve ser dito na demonstração. Outros scripts: `gravar.py` e `transcrever.py` (transcrição local sem realce).
 
 ---
 
@@ -216,7 +257,7 @@ Whisper `small` em int8 com 16 threads: 3,4 min para 22 min de áudio, fator 0,1
 
 ## 10. Conclusão
 
-**[PENDENTE: ajustar ao resultado final.]** Nas condições testadas, nenhum pré-processamento (EDPs, Wiener ou U-Net) reduziu o erro do Whisper com ruído, embora a U-Net tenha melhorado bastante a qualidade do sinal. O critério inicial (−10% de WER relativo até 10 dB) não foi atingido. O resultado é negativo, mas útil: mostra, com protocolo controlado e em português, que métricas de sinal não substituem a medida no próprio reconhecedor, e indica que o ganho deve ser buscado dentro do reconhecedor.
+Nas condições testadas, nenhum pré-processamento usado sozinho (EDPs, Wiener ou U-Net) reduziu o erro do Whisper com ruído, embora a U-Net tenha melhorado bastante a qualidade do sinal. Pelo contrário: quanto mais forte o realce, maior a piora (U-Net com babble a 0 dB: 54,8% -> 70,7% no `laps_test`). Misturar o áudio realçado com o original, porém, deu ganhos pequenos e estatisticamente claros em todas as condições de branco e babble a 10 dB ou menos (babble a 0 dB: 54,8% -> 50,5%), confirmados num conjunto de teste aberto uma única vez. O critério inicial (−10% de WER relativo) foi atingido só em parte: com ruído branco a 5 e 0 dB. A lição central se mantém: métricas de sinal não substituem a medida no próprio reconhecedor. Se o pré-processamento for usado, ele deve preservar o sinal original em vez de substituí-lo.
 
 ---
 
