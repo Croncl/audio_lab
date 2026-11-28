@@ -230,6 +230,12 @@ Whisper `small` em int8 com 16 threads: 3,4 min para 22 min de áudio, fator 0,1
 
 ---
 
+## Declaração de uso de inteligência artificial
+
+**[REVISAR PELA EQUIPE: ajustar ao uso real.]** Este trabalho foi desenvolvido com o auxílio do assistente de IA Claude (Anthropic), usado no chat e no Claude Code. A ferramenta apoiou o planejamento, a escrita e a adaptação de scripts de avaliação e de figuras, a execução dos experimentos na máquina da equipe e a redação e revisão de trechos deste relatório. As decisões de método, a verificação dos resultados (todos os números vêm de arquivos de resultado do repositório) e a responsabilidade pelo conteúdo são da equipe.
+
+---
+
 ## Referências
 
 FALABRASIL. **Speech datasets in Brazilian Portuguese**. Disponível em: https://github.com/falabrasil/speech-datasets. Acesso em: 27 nov. 2026.
