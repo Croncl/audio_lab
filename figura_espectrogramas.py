@@ -35,6 +35,7 @@ def main():
     ap.add_argument("--ruido", default="babble", choices=["branco", "babble", "marrom"])
     ap.add_argument("--snr", type=float, default=0)
     ap.add_argument("--saida", default=str(RAIZ / "docs/figuras"))
+    ap.add_argument("--paineis", action="store_true", help="também salva um PNG por painel (para os slides)")
     a = ap.parse_args()
 
     falas = B.escolher_falas(str(RAIZ / "data/manifests/lapsbm.csv"), "test", 0, papel="laps_dev",
@@ -97,6 +98,29 @@ def main():
     arq = out / f"espectrogramas_{a.ruido}{a.snr:g}.png"
     fig.savefig(arq, dpi=130, bbox_inches="tight")
     print(f"Salvo em {arq}")
+    plt.close(fig)
+
+    if a.paineis:  # um PNG por painel, largo e com letra grande, para slides em projetor
+        pasta = out / f"espectrogramas_{a.ruido}{a.snr:g}_paineis"
+        pasta.mkdir(exist_ok=True)
+        for k, _ in PAINEIS:
+            S = L.espec_db_de_sinal(sinais[k], E.ref)
+            t = np.arange(S.shape[1]) * L.HOP / L.SR
+            fq = np.arange(S.shape[0]) * L.SR / L.N_FFT / 1000
+            fg, ax = plt.subplots(figsize=(5.2, 2.6))
+            ax.pcolormesh(t, fq, S, vmin=vmin, vmax=vmax, cmap="magma", shading="auto")
+            ax.grid(False)
+            ax.set_ylabel("kHz", fontsize=15)
+            ax.set_xlabel("tempo (s)", fontsize=14)
+            ax.tick_params(labelsize=14)
+            fg.savefig(pasta / f"{k.replace('@', '_').replace('+', '_')}.png", dpi=110, bbox_inches="tight")
+            plt.close(fg)
+        fg, ax = plt.subplots(figsize=(6, 0.35))
+        fg.colorbar(im, cax=ax, orientation="horizontal").set_label("dB (0 = máximo do limpo)", fontsize=13)
+        ax.tick_params(labelsize=12)
+        fg.savefig(pasta / "escala.png", dpi=110, bbox_inches="tight")
+        plt.close(fg)
+        print(f"Painéis em {pasta}")
 
 
 if __name__ == "__main__":

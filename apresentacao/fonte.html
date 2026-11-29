@@ -39,23 +39,45 @@ button:focus-visible{outline:3px solid var(--blue);outline-offset:3px}h1:focus,h
 /* capa */
 .cover h1{font-size:clamp(2.8rem,8.5vw,5.8rem)}.cover h1 span{color:var(--blue)}
 .cover .row{display:flex;flex-wrap:wrap;align-items:center;gap:2rem;justify-content:space-between}
-.orb{position:relative;width:min(19rem,70vw);aspect-ratio:1;margin:auto}
-.orb .core{position:absolute;inset:32%;border-radius:50%;background:var(--blue);display:grid;place-items:center;font-size:2.6rem;box-shadow:var(--sh)}
-.orb .ring{position:absolute;inset:0;border:1px solid var(--bd);border-radius:50%;animation:spin 18s linear infinite}
-.orb .ring:nth-child(2){inset:14%;animation-duration:12s;animation-direction:reverse}
-.orb i{position:absolute;top:-1.2rem;left:calc(50% - 1.2rem);width:2.4rem;height:2.4rem;border-radius:50%;background:var(--card);border:1px solid var(--bd);display:grid;place-items:center;font-style:normal;box-shadow:var(--sh);animation:spin 18s linear infinite reverse}
-.ring:nth-child(2) i{animation-duration:12s;animation-direction:normal}
-@keyframes spin{to{transform:rotate(360deg)}}
+/* capa: fluxo animado ruído → realce → Whisper → texto */
+.flow{width:min(24rem,100%);margin:auto;display:flex;flex-direction:column;gap:.35rem}
+.fl-row{background:var(--card);border:1px solid var(--bd);border-radius:1rem;padding:.55rem .8rem;box-shadow:var(--sh);transition:border-color .4s,box-shadow .4s,opacity .4s;opacity:.55}
+.fl-row.act{opacity:1;border-color:var(--c,var(--blue));box-shadow:0 0 0 4px var(--t,var(--tb))}
+.fl-tag{font-size:.78rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--c,var(--blue))}
+.fl-row svg{display:block;width:100%;height:3.2rem}.fl-row path{fill:none;stroke:var(--c,var(--blue));stroke-width:2;stroke-linejoin:round}
+.fl-step{text-align:center;color:var(--mut);font-size:.85rem}.fl-step b{color:var(--ink)}
+.fl-txt p{min-height:3rem;font-style:italic;font-size:1rem;color:var(--ink);margin-top:.2rem}
+.caret{display:inline-block;width:2px;height:1.05em;background:var(--ink);vertical-align:-.15em;margin-left:1px;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+/* glossário */
+.gl .c{padding:.8rem 1rem}.gl .in{gap:.8rem}.gl .c h3{margin:.35rem 0 .2rem;font-size:1.1rem}.gl .c p{font-size:.92rem}
+.gl audio{width:100%;height:2.2rem;margin-top:.5rem}
+.gl .c h3{display:flex;align-items:center;gap:.5rem;margin-top:0}.gl .ic{width:2rem;height:2rem;font-size:1rem;flex:none}.gl audio{height:2rem}
+.gl .g4{grid-template-columns:repeat(4,minmax(0,1fr))}@media(max-width:900px){.gl .g4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.snr3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(12rem,100%),1fr));gap:.8rem;margin-top:.5rem}
+.snr3>div>b{font-size:1.3rem;color:var(--blue)}.snr3 p{margin:.1rem 0 0}
+/* espectrogramas */
+.sp4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.6rem}@media(max-width:900px){.sp4{grid-template-columns:1fr 1fr}}
+.spn .c{padding:.7rem 1rem}.spn h3{display:flex;align-items:center;gap:.5rem;margin:0 0 .2rem;font-size:1.05rem}.spn .ic{width:2rem;height:2rem;font-size:1rem;flex:none}.spn p{font-size:.9rem}
+.sp{background:var(--card);border:1px solid var(--bd);border-radius:.8rem;padding:.5rem .6rem;box-shadow:var(--sh);border-top:5px solid var(--c,var(--bd))}
+.sp h3{font-size:.95rem;display:flex;justify-content:space-between;flex-wrap:wrap;column-gap:.5rem;margin-bottom:.2rem}.sp h3 span{font-variant-numeric:tabular-nums}
+.sp img{display:block;width:100%;height:auto;cursor:zoom-in;background:#fff}
+.sp p{font-size:.82rem;margin-top:.2rem;font-style:italic;color:var(--ink);line-height:1.25}.sp p.vz{color:var(--ro);font-style:normal;font-weight:700}
+.track{position:relative}.track .ref{position:absolute;top:0;bottom:0;width:0;border-left:2px dashed var(--ink);opacity:.55;transition:left 1s}
 .wave{display:flex;gap:4px;align-items:center;height:2.2rem}.wave b{width:5px;height:50%;border-radius:3px;background:var(--blue);opacity:.55;animation:wv 1.2s ease-in-out infinite;animation-delay:calc(var(--k)*-.11s)}
 @keyframes wv{0%,100%{height:20%}50%{height:100%}}
 /* hipóteses */
 .hyp .verd{margin-top:.6rem;font-weight:800;opacity:0;transform:translateY(6px);transition:opacity .4s,transform .4s}
 .hyp.open .verd{opacity:1;transform:none}.hyp.open{border-color:var(--hc,var(--bd));box-shadow:0 0 0 4px var(--ht,transparent)}
 /* pipeline */
-.pipe button.c{padding:.9rem}.pipe .c h3{font-size:1rem}.pipe .c.sel{border-color:var(--am);background:var(--ta);transform:translateY(-6px);box-shadow:0 10px 26px rgba(194,94,0,.25)}
-.pipe .c.k{border-style:dashed;border-color:var(--pu)}.pipe .n{transition:transform .3s}.pipe .sel .n{transform:scale(1.25)}
-.bar-line{height:4px;background:var(--bd);border-radius:2px;overflow:hidden}.bar-line b{display:block;height:100%;width:0;background:var(--am);transition:width .5s}
-.g7{grid-template-columns:repeat(auto-fit,minmax(min(8.5rem,100%),1fr))}
+.leque{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1.5fr) auto minmax(0,1fr);gap:.6rem;align-items:center}
+.leque .ar{font-size:1.8rem;color:var(--mut);text-align:center}
+.leque .ent h3,.leque .sai h3{margin:.2rem 0 .3rem;font-size:1.05rem}.leque .ent p,.leque .sai p{font-size:.88rem}
+.rotas{display:flex;flex-direction:column;gap:.45rem}
+.rotas button.c{padding:.55rem .9rem;border-left:6px solid var(--c);display:flex;align-items:center;gap:.6rem}
+.rotas .c h3{margin:0;font-size:.98rem}.rotas .c.sel{background:var(--ta);border-color:var(--am);border-left-color:var(--c);transform:translateX(6px);box-shadow:0 8px 22px rgba(194,94,0,.22)}
+.rotas small{margin-left:auto;color:var(--mut);font-size:.75rem}
+@media(max-width:900px){.leque{grid-template-columns:1fr}.leque .ar{transform:rotate(90deg)}}
 /* barras */
 .bars{display:grid;gap:.55rem}.bars .r{display:grid;grid-template-columns:10rem 1fr 4.5rem;gap:.8rem;align-items:center}
 .bars .lbl{font-weight:700;display:flex;align-items:center;gap:.45rem}.bars .lbl i{width:.85rem;height:.85rem;border-radius:.25rem;display:inline-block;background:var(--c)}
@@ -117,7 +139,12 @@ nav .b[aria-pressed="true"]{background:var(--ta);border-color:var(--am)}
 <p class="rv" style="--i:4;max-width:34rem;font-size:1.15rem;font-weight:700;margin-top:.6rem">Limpar o áudio antes de transcrever <span class="mk">faz o Whisper errar menos?</span></p>
 <div class="wave rv" style="--i:5" aria-hidden="true"></div>
 <p class="lead rv" style="--i:6;font-size:.95rem">Cristovão Lacerda Cronje · Bacharelado em Tecnologia da Informação · 04/12/2026</p></div>
-<div class="orb rv" style="--i:3" role="img" aria-label="Microfone no centro, com ícones de onda sonora e texto em órbita"><div class="ring"><i>📝</i></div><div class="ring"><i>🔊</i></div><div class="core">🎙️</div></div></div></div></section>
+<div class="flow rv" style="--i:3" id="flow" role="img" aria-label="Animação do fluxo do projeto: uma fala com ruído passa pelo realce, fica mais limpa, e o Whisper a transforma em texto">
+<div class="fl-row" style="--c:var(--am);--t:var(--ta)"><span class="fl-tag">🔊 fala + ruído</span><svg viewBox="0 0 300 60" preserveAspectRatio="none" aria-hidden="true"><path id="wN"/></svg></div>
+<p class="fl-step" aria-hidden="true">↓ <b>realce</b> · Wiener, EDPs, U-Net</p>
+<div class="fl-row" style="--c:var(--blue);--t:var(--tb)"><span class="fl-tag">🎧 áudio realçado</span><svg viewBox="0 0 300 60" preserveAspectRatio="none" aria-hidden="true"><path id="wC"/></svg></div>
+<p class="fl-step" aria-hidden="true">↓ <b>Whisper</b> · reconhecimento de fala</p>
+<div class="fl-row fl-txt" style="--c:var(--gr);--t:var(--tg)"><span class="fl-tag">📝 texto</span><p aria-hidden="true"><span id="ty"></span><i class="caret"></i></p></div></div></div></div></section>
 
 <section class="s" id="s2" aria-label="O problema" data-n="Contexto prático: reuniões, aulas, áudios de celular. Sem GPU e sem mandar áudio para a nuvem. A intuição comum é limpar o áudio primeiro; o projeto testa se isso é verdade."><div class="in">
 <p class="eb rv">O problema</p><h2 class="rv" style="--i:1">Transcrever fala com ruído, <span class="mk">sem nuvem e sem GPU</span></h2>
@@ -128,12 +155,38 @@ nav .b[aria-pressed="true"]{background:var(--ta);border-color:var(--am)}
 <div class="c rq rv" style="--i:5"><p class="eb">Pergunta</p><p>Reduzir o ruído antes do Whisper (<b>small</b>, em CPU) diminui o erro de transcrição (WER) em português?</p></div>
 <p class="src rv" style="--i:6">WER = palavras erradas (trocadas, apagadas ou inseridas) ÷ palavras da frase correta. Quanto menor, melhor.</p></div></section>
 
+<section class="s gl" id="s2g" aria-label="Glossário: o som" data-n="Glossário rápido. Toque os três ruídos (3 s cada, mesmo volume). Depois toque a mesma frase a 20, 10 e 0 dB: a plateia sente o que é 0 dB. Frase: as escolas sozinhas não conseguem formar um bom profissional. Atalho G volta a este glossário em qualquer momento."><div class="in">
+<p class="eb rv">Vocabulário em um minuto · 1/2</p><h2 class="rv" style="--i:1">Os ruídos <span class="mk">e o que é "0 dB"</span></h2>
+<div class="g g3">
+<div class="c rv" style="--i:2"><h3><span class="ic tb">📺</span>Ruído branco</h3><p>Chiado constante, como TV fora do ar. Mesma energia em todas as frequências, do grave ao agudo.</p><audio controls preload="auto" src="{{wav:apresentacao/audios/glossario/ruido_branco.wav}}"></audio></div>
+<div class="c rv" style="--i:3"><h3><span class="ic tr">🗣️</span>Babble</h3><p>Burburinho de várias pessoas falando, como num restaurante. Aqui: 6 falas de outros locutores somadas. O mais difícil, porque <b>parece fala</b>.</p><audio controls preload="auto" src="{{wav:apresentacao/audios/glossario/ruido_babble.wav}}"></audio></div>
+<div class="c rv" style="--i:4"><h3><span class="ic ta">🌊</span>Ruído marrom</h3><p>Ronco grave, como motor ou trovão distante. Energia concentrada nos graves. A U-Net <b>não</b> o viu no treino.</p><audio controls preload="auto" src="{{wav:apresentacao/audios/glossario/ruido_marrom.wav}}"></audio></div></div>
+<div class="c rv" style="--i:5"><h3 style="margin-top:0">SNR (<i>signal-to-noise ratio</i>), em dB: quanto a voz é mais forte que o ruído</h3><p>Quanto <b>menor</b> o número, mais difícil. Mesma frase, com babble:</p>
+<div class="snr3"><div><b>20 dB</b><p>voz 100× mais forte que o ruído</p><audio controls preload="auto" src="{{wav:apresentacao/audios/glossario/fala_snr20.wav}}"></audio></div>
+<div><b>10 dB</b><p>voz 10× mais forte</p><audio controls preload="auto" src="{{wav:apresentacao/audios/glossario/fala_snr10.wav}}"></audio></div>
+<div><b>0 dB</b><p>voz e ruído com a <b>mesma</b> potência</p><audio controls preload="auto" src="{{wav:apresentacao/audios/glossario/fala_snr0.wav}}"></audio></div></div></div>
+<p class="src rv" style="--i:6">Razões de potência (dB = 10·log₁₀ P<sub>voz</sub>/P<sub>ruído</sub>). Áudios: apresentacao/gerar_audios_glossario.py, mesmo gerador de ruído do experimento.</p></div></section>
+
+<section class="s gl" id="s2h" aria-label="Glossário: técnicas e medidas" data-n="Segunda parte do glossário. Ênfase em dois termos: a mistura não é outra rede, é só a média dos dois áudios; e WER pode passar de 100% quando o Whisper inventa palavras. WER e STOI: o WER é medido no Whisper (menor é melhor); o STOI é uma estimativa para ouvintes humanos (maior é melhor), validada por Taal et al. 2011 com testes de escuta."><div class="in">
+<p class="eb rv">Vocabulário em um minuto · 2/2</p><h2 class="rv" style="--i:1">As técnicas <span class="mk">e as medidas</span></h2>
+<div class="g g4">
+<div class="c rv" style="--i:2"><h3><span class="ic tc">📊</span>Espectrograma</h3><p>"Foto" do som: tempo na horizontal, grave embaixo e agudo em cima, cor clara = mais energia.</p></div>
+<div class="c rv" style="--i:3"><h3><span class="ic tg">〰️</span>EDP</h3><p>Equação que suaviza o espectrograma como uma imagem: borra tudo (calor) ou preserva bordas (Perona-Malik).</p></div>
+<div class="c rv" style="--i:4"><h3><span class="ic tp">📉</span>Wiener</h3><p>Filtro clássico: atenua cada frequência conforme o ruído estimado nela.</p></div>
+<div class="c rv" style="--i:5"><h3><span class="ic ta">🧠</span>U-Net e máscara</h3><p>Rede que olha o espectrograma e decide, ponto a ponto, quanto manter: 1 mantém, 0 apaga.</p></div>
+<div class="c rv" style="--i:6;border:2px solid var(--m4)"><h3><span class="ic tb">➗</span>Mistura</h3><p><b>Não é outra rede.</b> É a média dos dois áudios: metade do áudio da U-Net + metade do original.</p></div>
+<div class="c rv" style="--i:7"><h3><span class="ic tr">❌</span>WER</h3><p>% de palavras que o <b>Whisper</b> errou (trocadas, apagadas ou inventadas), medido de fato. <b>Menor é melhor.</b> Passa de 100% se ele inventar muitas palavras.</p></div>
+<div class="c rv" style="--i:8"><h3><span class="ic tg">👂</span>STOI</h3><p>Nota de 0 a 1: <b>estima</b> (ninguém escuta) quanto um <b>ouvinte humano</b> entenderia, comparando com a fala limpa. <b>Maior é melhor.</b></p></div>
+<div class="c rv" style="--i:9"><h3><span class="ic tb">🎲</span>IC 95%</h3><p>Faixa provável da diferença real. Se não cruza o zero, a diferença é confirmada.</p></div></div>
+<div class="c ta rv" style="--i:10;padding:.6rem 1rem"><p style="color:var(--ink)">⚖️ <b>WER</b> mede o quanto o Whisper errou; <b>STOI</b> estima o quanto uma pessoa entenderia. São réguas diferentes, e podem discordar.</p></div>
+<p class="src rv" style="--i:11">Tecla <b>G</b> volta a este glossário a qualquer momento (e G de novo retorna).</p></div></section>
+
 <section class="s" id="s3" aria-label="Hipóteses" data-n="Três hipóteses, em ordem de complexidade. Clique em cada cartão para revelar o resultado só no fim da explicação, ou deixe para revelar na conclusão."><div class="in">
 <p class="eb rv">Hipóteses</p><h2 class="rv" style="--i:1">Três jeitos de limpar o áudio, <span class="mk">três apostas</span></h2>
 <div class="g g3">
 <button class="c hyp rv" style="--i:2;--hc:var(--ro);--ht:var(--tr)" type="button"><span class="n" style="background:var(--m1)">H1</span><h3>EDP de difusão</h3><p>Tratar o espectrograma como imagem e suavizá-lo (calor, Perona-Malik) reduz o ruído e o erro.</p><p class="verd up">✗ Não reduziu o WER</p></button>
 <button class="c hyp rv" style="--i:3;--hc:var(--ro);--ht:var(--tr)" type="button"><span class="n" style="background:var(--m3)">H2</span><h3>U-Net (aprendizado profundo)</h3><p>Uma rede treinada para estimar uma máscara de ruído limpa o sinal e o Whisper acerta mais.</p><p class="verd up">✗ Melhor sinal, pior reconhecimento</p></button>
-<button class="c hyp rv" style="--i:4;--hc:var(--gr);--ht:var(--tg)" type="button"><span class="n" style="background:var(--m4)">H3</span><h3>Mistura com o original</h3><p>Somar o áudio da U-Net ao original devolve o que a máscara apagou.</p><p class="verd dn">✓ Melhora pequena e consistente</p></button></div>
+<button class="c hyp rv" style="--i:4;--hc:var(--gr);--ht:var(--tg)" type="button"><span class="n" style="background:var(--m4)">H3</span><h3>Mistura com o original</h3><p>Fazer a média do áudio da U-Net com o original (metade de cada) devolve a fala que a máscara apagou.</p><p class="verd dn">✓ Melhora pequena e consistente</p></button></div>
 <p class="cap rv" style="--i:5">Clique em cada hipótese para revelar o resultado.</p></div></section>
 
 <section class="s" id="s4" aria-label="Dados e protocolo" data-n="Ponto importante para a banca: separação sem vazamento. O laps_dev serviu para escolher o lambda da mistura; o laps_test foi aberto uma única vez, com tudo congelado. O intervalo de confiança vem de bootstrap pareado."><div class="in">
@@ -144,50 +197,70 @@ nav .b[aria-pressed="true"]{background:var(--ta);border-color:var(--am)}
 <div class="c stat rv" style="--i:4"><b>500</b><p>falas, 25 locutores: <b>laps_test</b>, aberto uma vez</p></div>
 <div class="c stat rv" style="--i:5"><b>0</b><p>frases ou locutores em comum entre dev e teste</p></div></div>
 <div class="g g3">
-<div class="c rv" style="--i:6"><div class="ic tb">🎚️</div><h3>Ruído controlado</h3><p>Branco, babble (várias vozes) e marrom (não visto no treino), a 20, 10, 5 e 0 dB. Determinístico: mesma semente para todas as técnicas.</p></div>
+<div class="c rv" style="--i:6"><div class="ic tb">🎚️</div><h3>Ruído controlado</h3><p>Branco, babble (várias vozes) e marrom, a 20, 10, 5 e 0 dB (os mesmos tipos usados no treino da U-Net; os locutores do teste são inéditos). Determinístico: mesma semente para todas as técnicas.</p></div>
 <div class="c rv" style="--i:7"><div class="ic tp">📏</div><h3>Métricas</h3><p>WER e CER; substituições, remoções e inserções; SNR e STOI para a qualidade do sinal.</p></div>
 <div class="c rv" style="--i:8"><div class="ic tg">🎲</div><h3>Estatística</h3><p>IC 95% por bootstrap pareado (2.000 reamostras). Só é "melhora" se o intervalo não incluir zero.</p></div></div>
 <p class="src rv" style="--i:9">Fonte: data/manifests/splits_v2.csv; protocolo em docs/PROTOCOLO_EXPERIMENTAL.md.</p></div></section>
 
-<section class="s" id="s5" aria-label="Métodos" data-n="Percorra o fluxo. Destaque: a fase original é mantida, só a magnitude é processada. A U-Net tem 1,94 milhão de parâmetros e foi treinada 30 épocas em CPU. A mistura usa lambda 0,5, escolhido no laps_dev."><div class="in">
+<section class="s" id="s5" aria-label="Métodos" data-n="Destaque que são rotas comparadas, não etapas em sequência: cada rota recebe a mesma fala ruidosa. Nas rotas com filtro, a fase original é mantida e só a magnitude é processada. A U-Net tem 1,94 milhão de parâmetros e foi treinada 30 épocas em CPU. A mistura usa lambda 0,5, escolhido no laps_dev."><div class="in">
 <p class="eb rv">Métodos</p><h2 class="rv" style="--i:1">Do áudio ao erro: <span class="mk">o fluxo do experimento</span></h2>
-<div class="bar-line"><b id="pg"></b></div>
-<div class="g g7 pipe rv" style="--i:2" id="pipe"></div>
+<p class="lead rv" style="--i:2;font-size:.95rem">A mesma fala ruidosa segue <b>cinco rotas em paralelo</b>, uma de cada vez. O Whisper transcreve a saída de cada rota, e os erros são comparados entre elas.</p>
+<div class="leque rv" style="--i:3">
+<div class="c ent"><div class="ic tb">🎙️</div><h3>Fala com ruído</h3><p>LapsBM + branco, babble ou marrom, com SNR exato. Mesma fala e mesmo ruído em todas as rotas.</p></div>
+<div class="ar" aria-hidden="true">⇉</div>
+<div class="rotas" id="rotas" role="group" aria-label="Rotas comparadas"></div>
+<div class="ar" aria-hidden="true">⇉</div>
+<div class="c sai"><div class="ic tp">🗣️</div><h3>Whisper small → erro</h3><p>faster-whisper em CPU, int8. WER e CER de cada rota, comparados com IC 95%.</p></div></div>
 <p class="cap" id="pcap" aria-live="polite"></p>
-<div style="display:flex;gap:1rem;flex-wrap:wrap;align-items:center"><button class="btn" id="play">▶ Percorrer o fluxo</button><span class="src">Tracejado: etapas de realce comparadas (uma por vez).</span></div></div></section>
+<div style="display:flex;gap:1rem;flex-wrap:wrap;align-items:center"><button class="btn" id="play">▶ Percorrer as rotas</button><span class="src">Rotas com filtro: STFT 16 kHz (janela 512, passo 128); só a magnitude é processada, a fase original volta na ISTFT.</span></div></div></section>
 
 <section class="s" id="s6" aria-label="Ouvir" data-n="Toque os quatro áudios. A U-Net soa mais limpa, mas o Whisper errou mais nela. Diga que é uma fala só, para ilustrar; o resultado médio vem nos próximos slides."><div class="in">
-<p class="eb rv">Ouça</p><h2 class="rv" style="--i:1">O mais limpo <span class="mk">não é o mais entendido</span></h2>
+<p class="eb rv">Ouça</p><h2 class="rv" style="--i:1">Soar mais limpo <span class="mk">não é ser mais entendido</span></h2>
 <p class="lead rv" style="--i:2">Uma fala do laps_dev com babble a 0 dB. Frase correta: <b>"os investidores foram para a argentina e para a venezuela"</b>.</p>
 <div class="g g4">
-<div class="c au rv" style="--i:3"><h3 style="margin-top:0">🎯 Limpo</h3><audio controls preload="auto" src="{{wav:apresentacao/audios/0_original.wav}}"></audio><p>Referência, sem ruído.</p></div>
-<div class="c au rv" style="--i:4;border-top:5px solid var(--m0)"><h3 style="margin-top:0">Sem filtro</h3><audio controls preload="auto" src="{{wav:apresentacao/audios/1_nenhum.wav}}"></audio><p class="tx">"os investidores foram para sentir caras casados."</p><p class="w">WER 60%</p></div>
+<div class="c au rv" style="--i:3"><h3 style="margin-top:0">🎯 Original (sem ruído)</h3><audio controls preload="auto" src="{{wav:apresentacao/audios/0_original.wav}}"></audio><p>Gravação da base, antes de somar o ruído. Nenhum filtro aplicado.</p></div>
+<div class="c au rv" style="--i:4;border-top:5px solid var(--m0)"><h3 style="margin-top:0">Sem filtro</h3><audio controls preload="auto" src="{{wav:apresentacao/audios/1_nenhum.wav}}"></audio><p>Original + babble 0 dB, sem tratamento.</p><p class="tx">"os investidores foram para sentir caras casados."</p><p class="w">WER 60%</p></div>
 <div class="c au rv" style="--i:5;border-top:5px solid var(--m3)"><h3 style="margin-top:0">U-Net</h3><audio controls preload="auto" src="{{wav:apresentacao/audios/2_unet.wav}}"></audio><p class="tx">"os investidores, que é um parente que tudo fala."</p><p class="w up">WER 80%</p></div>
 <div class="c au rv" style="--i:6;border-top:5px solid var(--m4)"><h3 style="margin-top:0">Mistura 0,5</h3><audio controls preload="auto" src="{{wav:apresentacao/audios/3_mistura_0.5.wav}}"></audio><p class="tx">"os investidores que foram para sentir caras casados."</p><p class="w">WER 70%</p></div></div>
-<p class="src rv" style="--i:7">Saída do demo.py (uma fala; exemplo ilustrativo, não a média).</p></div></section>
+<div class="c ta rv" style="--i:7;padding:.7rem 1rem"><p style="color:var(--ink)">⚠️ Nesta fala, <b>tanto a U-Net quanto a mistura</b> erraram mais que sem filtro. Uma fala isolada varia muito; quem decide é a média das 500 falas do teste, nos próximos slides.</p></div>
+<p class="src rv" style="--i:8">Saída do demo.py (uma fala; exemplo ilustrativo, não a média).</p></div></section>
 
-<section class="s" id="s7" aria-label="Espectrogramas" data-n="Mesma escala de cor em todos os painéis. Mostre o buraco que a U-Net abre entre 4 e 5 kHz e as regiões escurecidas: é energia de fala que some. Clique na figura para ampliar."><div class="in">
+<section class="s" id="s7" aria-label="Espectrogramas" data-n="Mesma escala de cor em todos os painéis. Compare limpo e U-Net: a U-Net escurece o fundo, mas abre uma faixa escura entre 4 e 5 kHz e apaga trechos de fala. A mistura não transcreveu nada nesta fala: diga isso abertamente; no teste, com babble 0 dB, ela foi a técnica que menos devolveu texto vazio (6 de 500, contra 16 sem filtro e 21 da U-Net). Botão de baixo mostra EDPs e Wiener. Clique num painel para ampliar."><div class="in" style="gap:.7rem">
 <p class="eb rv">O que cada filtro faz</p><h2 class="rv" style="--i:1">A U-Net limpa, <span class="mk">e apaga parte da fala junto</span></h2>
-<div class="side"><figure class="fig rv" style="--i:2"><img alt="Espectrogramas de uma fala com babble a 0 dB: limpo, com ruído, calor, Perona-Malik seletivo, Wiener mais PM seletivo, U-Net e mistura, todos na mesma escala de cor" src="{{img:docs/figuras/espectrogramas_babble0.png}}"><figcaption>Fala do laps_dev (LapsBM-F015), babble a 0 dB. Clique para ampliar.</figcaption></figure>
-<div class="g" style="align-content:start">
-<div class="c rv" style="--i:3"><div class="ic tg">〰️</div><h3>EDPs</h3><p>Suavizam a imagem, mas não baixam o nível do ruído de fundo.</p></div>
-<div class="c rv" style="--i:4"><div class="ic ta">🧠</div><h3>U-Net</h3><p>Remove muita energia: o fundo fica escuro, mas trechos de fala também.</p></div>
-<div class="c rv" style="--i:5"><div class="ic tb">➗</div><h3>Mistura</h3><p>Metade do sinal original volta, com parte da atenuação.</p></div></div></div></div></section>
+<p class="lead rv" style="--i:2;font-size:.95rem">Babble a 0 dB. Frase correta: <b>"as escolas sozinhas não conseguem formar um bom profissional"</b></p>
+<div class="rv" style="--i:3;display:flex;flex-direction:column;gap:.5rem">
+<div class="sc" id="spsel" role="group" aria-label="Grupo de painéis"><button class="btn alt" type="button" data-g="a" aria-pressed="true">Sem filtro · U-Net · Mistura</button><button class="btn alt" type="button" data-g="b" aria-pressed="false">EDPs e Wiener</button><img src="{{img:docs/figuras/espectrogramas_babble0_paineis/escala.png}}" alt="Escala de cor: de −80 dB (preto) a 0 dB (amarelo claro), igual em todos os painéis" style="width:min(17rem,100%);margin-left:auto;align-self:center"></div>
+<div class="sp4" data-g="a">
+<div class="sp" style="--c:var(--gr)"><h3>Limpo (referência) <span>WER 11%</span></h3><img alt="Espectrograma da fala limpa" src="{{img:docs/figuras/espectrogramas_babble0_paineis/limpo.png}}"><p>"mas escolas sozinhas não conseguem formar um bom profissional"</p></div>
+<div class="sp" style="--c:var(--m0)"><h3>Sem filtro <span>WER 44%</span></h3><img alt="Espectrograma da fala com babble a 0 dB" src="{{img:docs/figuras/espectrogramas_babble0_paineis/ruidoso.png}}"><p>"as escolas sanguíneas não conseguem tomar uma opção profissional"</p></div>
+<div class="sp" style="--c:var(--m3)"><h3>U-Net <span class="up">WER 100%</span></h3><img alt="Espectrograma após a U-Net: fundo mais escuro e uma faixa apagada entre 4 e 5 kHz" src="{{img:docs/figuras/espectrogramas_babble0_paineis/unet.png}}"><p>"desculpa se a gente não consegue partilhar isso não vale"</p></div>
+<div class="sp" style="--c:var(--m4)"><h3>Mistura 0,5 <span class="up">WER 100%</span></h3><img alt="Espectrograma após a mistura" src="{{img:docs/figuras/espectrogramas_babble0_paineis/mistura_0.5.png}}"><p class="vz">Whisper não devolveu nada (texto vazio)</p></div></div>
+<div class="sp4" data-g="b" hidden>
+<div class="sp" style="--c:var(--m0)"><h3>Sem filtro <span>WER 44%</span></h3><img alt="Espectrograma da fala com babble a 0 dB" src="{{img:docs/figuras/espectrogramas_babble0_paineis/ruidoso.png}}"><p>"as escolas sanguíneas não conseguem tomar uma opção profissional"</p></div>
+<div class="sp" style="--c:var(--m1)"><h3>EDP: calor <span class="up">WER 111%</span></h3><img alt="Espectrograma após a equação do calor" src="{{img:docs/figuras/espectrogramas_babble0_paineis/calor.png}}"><p>"a gente calça a gente não pode se alivar uma opção"</p></div>
+<div class="sp" style="--c:var(--m1)"><h3>EDP: Perona-Malik sel. <span class="up">WER 122%</span></h3><img alt="Espectrograma após Perona-Malik seletivo" src="{{img:docs/figuras/espectrogramas_babble0_paineis/pm_seletivo.png}}"><p>"a gente fala que a engenharia não consegue pular uma opção"</p></div>
+<div class="sp" style="--c:var(--m2)"><h3>Wiener + PM sel. <span class="up">WER 78%</span></h3><img alt="Espectrograma após Wiener mais Perona-Malik seletivo" src="{{img:docs/figuras/espectrogramas_babble0_paineis/wiener_pm_sel.png}}"><p>"as escolas são gêneas no processo de convalesção"</p></div></div></div>
+<div class="g g2 spn">
+<div class="c rv" style="--i:4"><h3><span class="ic ta">🔍</span>O que olhar</h3><p>Na U-Net o fundo fica mais escuro (menos ruído), mas abre uma <b>faixa apagada entre 4 e 5 kHz</b> e trechos de fala somem.</p></div>
+<div class="c tr rv" style="--i:5"><h3><span class="ic tr">🤐</span>Mistura não escreveu nada?</h3><p style="color:var(--ink)">Sim, <b>nesta fala</b>. Mas nas 500 falas do teste (babble 0 dB) a mistura foi a que <b>menos</b> deu texto vazio: <b>6</b>, contra 16 sem filtro e 21 da U-Net.</p></div></div>
+<p class="src rv" style="--i:6">LapsBM-F015 (laps_dev), escolhida por regra fixa. Fontes: espectrogramas_babble0.png; resultados_asr/test/babble_0/falas_small.csv.</p></div></section>
 
 <section class="s" id="s8" aria-label="Resultado principal" data-n="Esse é o slide do resultado. Troque as condições. Babble 0 dB: sem filtro 54,8; U-Net 70,7; mistura 50,5. As setas indicam diferença com IC excluindo zero. No ruído marrom quase nada muda: ele quase não atrapalha o Whisper."><div class="in">
-<p class="eb rv">Resultado no laps_test (500 falas)</p><h2 class="rv" style="--i:1">Realce puro piora; <span class="mk">a mistura melhora</span></h2>
-<div class="sc rv" style="--i:2" id="conds" role="group" aria-label="Condição de ruído"></div>
-<div class="c rv" style="--i:3"><div class="bars" id="bars" role="img" aria-live="polite"></div>
-<p class="src" style="margin-top:.7rem">WER em %. <span class="up">▲</span> pior e <span class="dn">▼</span> melhor que sem filtro, com IC 95% excluindo zero. Fonte: docs/resultados/test_v2/resumo_*.csv.</p></div>
-<p class="cap" id="bcap" aria-live="polite"></p></div></section>
+<p class="eb rv">Resultado no laps_test (500 falas)</p><h2 class="rv" style="--i:1">U-Net sozinha piora; <span class="mk">a mistura melhora</span></h2>
+<p class="lead rv" style="--i:2;font-size:.95rem">Barra = % de palavras erradas (<b>menor é melhor</b>). A linha tracejada marca o <b>sem filtro</b>: barra que passa dela piorou.</p>
+<div class="sc rv" style="--i:3" id="conds" role="group" aria-label="Condição de ruído"></div>
+<div class="c rv" style="--i:4"><div class="bars" id="bars" role="img" aria-live="polite"></div>
+<p class="src" style="margin-top:.7rem"><span class="up">▲ piorou</span> e <span class="dn">▼ melhorou</span> em relação a sem filtro, com IC 95% excluindo zero. Fonte: docs/resultados/test_v2/resumo_*.csv.</p></div>
+<p class="cap rv" style="--i:5;font-size:1.1rem;color:var(--ink)" id="bcap" aria-live="polite"></p></div></section>
 
-<section class="s" id="s9" aria-label="A virada" data-n="Slide central. Eixo x: quanto o sinal melhorou (STOI). Eixo y: quanto o erro mudou. A U-Net está à direita e em cima: sinal melhor, transcrição pior. Só a mistura fica sempre abaixo de zero. Isso é o título do projeto."><div class="in">
+<section class="s" id="s9" aria-label="A virada" data-n="Slide central. Eixo x: quanto o sinal melhorou (STOI). Eixo y: quanto o erro mudou. A U-Net está à direita e em cima: sinal melhor, transcrição pior. Só a mistura fica sempre abaixo de zero. Isso é o título do projeto. Feche com a frase: o WER mede o Whisper, o STOI estima o ouvinte humano; a U-Net melhora o segundo e piora o primeiro."><div class="in">
 <p class="eb rv">A virada</p><h2 class="rv" style="--i:1">Melhorar o sinal <span class="mk">não é reconhecer melhor</span></h2>
 <div class="side"><figure class="fig rv" style="--i:2"><img alt="Gráfico de dispersão: ganho de STOI no eixo x contra variação do WER no eixo y. A U-Net tem o maior ganho de STOI e as maiores pioras de WER; a mistura fica abaixo de zero em todas as condições" src="{{img:docs/figuras/qualidade_vs_wer.png}}"><figcaption>Cada ponto: uma técnica numa condição (branco e babble, 0/5/10 dB), com IC 95%.</figcaption></figure>
 <div class="g" style="align-content:start">
 <div class="c tr rv" style="--i:3"><p class="eb" style="color:var(--ro)">U-Net, babble 0 dB</p><p style="color:var(--ink)">STOI 0,55 → <b>0,61</b></p><p style="color:var(--ink)">WER 54,8% → <b>70,7%</b></p></div>
 <div class="c tg rv" style="--i:4"><p class="eb" style="color:var(--gr)">Mistura, babble 0 dB</p><p style="color:var(--ink)">STOI 0,55 → <b>0,59</b></p><p style="color:var(--ink)">WER 54,8% → <b>50,5%</b></p></div>
-<p class="src rv" style="--i:5">Fontes: qualidade_resumo.csv e resumo_babble.csv (docs/resultados/test_v2).</p></div></div></div></section>
+<div class="c rv" style="--i:5;padding:.7rem 1rem;border-left:5px solid var(--am)"><p style="color:var(--ink)">O <b>WER</b> mede o quanto o Whisper errou. O <b>STOI</b> estima o quanto uma pessoa entenderia. <b>A U-Net melhora o segundo e piora o primeiro.</b></p></div>
+<p class="src rv" style="--i:6">Fontes: qualidade_resumo.csv e resumo_babble.csv (docs/resultados/test_v2).</p></div></div></div></section>
 
 <section class="s" id="s10" aria-label="Por que a U-Net piora" data-n="A decomposição do erro mostra o mecanismo. As remoções, palavras que o Whisper simplesmente não ouviu, sobem de 11,9 para 18,1 com a U-Net. A mistura derruba para 9,4. A máscara apaga fala; a mistura devolve."><div class="in">
 <p class="eb rv">Por quê</p><h2 class="rv" style="--i:1">A máscara <span class="mk">apaga palavras</span></h2>
@@ -251,38 +324,55 @@ try{var sv=JSON.parse(localStorage.getItem("audiolab-pref")||"{}");for(var q in 
 /* hipóteses */
 [].forEach.call(document.querySelectorAll(".hyp"),function(h){h.setAttribute("aria-expanded","false");h.onclick=function(){h.classList.toggle("open");h.setAttribute("aria-expanded",h.classList.contains("open"))}});
 /* pipeline */
-var P=[["🎙️","Áudio com ruído","fala do LapsBM + ruído branco, babble ou marrom, com SNR exato",""],
-["📊","STFT","16 kHz, janela 512, passo 128; a fase original é guardada",""],
-["〰️","EDPs","calor e Perona-Malik (inclusive seletivo) na magnitude em dB","k"],
-["📉","Wiener","filtro clássico, usado como linha de base","k"],
-["🧠","U-Net","máscara aprendida: 1.942.289 parâmetros, 30 épocas em CPU (CETUC)","k"],
-["➗","Mistura","0,5 · U-Net + 0,5 · original (λ escolhido no laps_dev)","k"],
-["🗣️","Whisper small","faster-whisper em CPU, int8; WER e CER com IC 95%",""]];
-var pipe=$("pipe");
-P.forEach(function(p,i){var b=document.createElement("button");b.className="c"+(p[3]?" "+p[3]:"");b.type="button";b.setAttribute("aria-pressed","false");
-b.innerHTML='<span class="n"></span><h3></h3>';b.querySelector(".n").textContent=i+1;b.querySelector("h3").textContent=p[0]+" "+p[1];
-b.onclick=function(){stop();pick(i)};pipe.appendChild(b)});
-function pick(i){[].forEach.call(pipe.children,function(b,k){b.classList.toggle("sel",k===i);b.setAttribute("aria-pressed",k===i)});
-$("pg").style.width=((i+1)/P.length*100)+"%";$("pcap").textContent=(i+1)+". "+P[i][1]+": "+P[i][2]+"."}
-function stop(){clearInterval(pt);pt=null;$("play").textContent="▶ Percorrer o fluxo"}
-$("play").onclick=function(){if(pt){stop();return}var i=0;pick(0);this.textContent="⏸ Parar";pt=setInterval(function(){i++;if(i>=P.length){stop();return}pick(i)},1600)};
+var P=[["Sem filtro","--m0","controle","o áudio ruidoso vai direto ao Whisper, sem nenhum tratamento"],
+["PM seletivo","--m1","EDP","STFT; difusão de Perona-Malik na magnitude em dB, só nas regiões dominadas por ruído; ISTFT com a fase original"],
+["Wiener + PM sel.","--m2","clássico + EDP","STFT; filtro de Wiener (ganho por frequência a partir do ruído estimado nas pausas), depois PM seletivo; ISTFT"],
+["U-Net","--m3","aprendida","STFT; máscara aprendida (1.942.289 parâmetros, 30 épocas em CPU, treino no CETUC); ISTFT com a fase original"],
+["Mistura 0,5","--m4","U-Net + original","0,5 · saída da U-Net + 0,5 · áudio ruidoso original, somados na forma de onda (λ escolhido no laps_dev)"]];
+var rotas=$("rotas");
+P.forEach(function(p,i){var b=document.createElement("button");b.className="c";b.type="button";b.style.setProperty("--c","var("+p[1]+")");b.setAttribute("aria-pressed","false");
+b.innerHTML='<h3></h3><small></small>';b.querySelector("h3").textContent=p[0];b.querySelector("small").textContent=p[2];
+b.onclick=function(){stop();pick(i)};rotas.appendChild(b)});
+function pick(i){[].forEach.call(rotas.children,function(b,k){b.classList.toggle("sel",k===i);b.setAttribute("aria-pressed",k===i)});
+$("pcap").textContent=P[i][0]+": "+P[i][3]+"."}
+function stop(){clearInterval(pt);pt=null;$("play").textContent="▶ Percorrer as rotas"}
+$("play").onclick=function(){if(pt){stop();return}var i=0;pick(0);this.textContent="⏸ Parar";pt=setInterval(function(){i++;if(i>=P.length){stop();return}pick(i)},1800)};
 /* barras de resultado (docs/resultados/test_v2/resumo_*.csv) */
 var M=[["Sem filtro","--m0"],["PM seletivo","--m1"],["Wiener + PM sel.","--m2"],["U-Net","--m3"],["Mistura 0,5","--m4"]];
 var D={"limpo":{w:[6.4,6.4,6.6,6.2,6.6],e:[0,0,0,0,0],t:"Sem ruído, nenhuma técnica muda o erro de forma clara."},
-"branco 5 dB":{w:[17.1,16.3,16.6,20.6,15.1],e:[0,0,0,1,-1],t:"Ruído branco a 5 dB: U-Net +3,5 pontos; mistura −2,0."},
-"branco 0 dB":{w:[33.1,32.0,35.6,40.9,29.5],e:[0,0,1,1,-1],t:"Ruído branco a 0 dB: U-Net +7,8 pontos; mistura −3,6."},
-"babble 5 dB":{w:[17.9,18.8,21.6,24.7,16.8],e:[0,1,1,1,-1],t:"Várias vozes a 5 dB: todos os filtros pioram, menos a mistura (−1,1)."},
-"babble 0 dB":{w:[54.8,56.0,64.3,70.7,50.5],e:[0,0,1,1,-1],t:"Várias vozes a 0 dB: U-Net +15,9 pontos; mistura −4,3."},
-"marrom 0 dB":{w:[6.5,6.1,6.8,6.6,6.4],e:[0,-1,0,0,0],t:"Ruído marrom quase não atrapalha o Whisper: o WER fica perto do limpo."}};
+"branco 5 dB":{w:[17.1,16.3,16.6,20.6,15.1],e:[0,0,0,1,-1],t:"Sem filtro 17,1%. U-Net piorou (20,6%); mistura melhorou (15,1%)."},
+"branco 0 dB":{w:[33.1,32.0,35.6,40.9,29.5],e:[0,0,1,1,-1],t:"Sem filtro 33,1%. U-Net piorou (40,9%); mistura melhorou (29,5%)."},
+"babble 5 dB":{w:[17.9,18.8,21.6,24.7,16.8],e:[0,1,1,1,-1],t:"Sem filtro 17,9%. Todos os filtros pioraram, menos a mistura (16,8%)."},
+"babble 0 dB":{w:[54.8,56.0,64.3,70.7,50.5],e:[0,0,1,1,-1],t:"Sem filtro 54,8%. U-Net piorou (70,7%); mistura melhorou (50,5%)."},
+"marrom 0 dB":{w:[6.5,6.1,6.8,6.6,6.4],e:[0,-1,0,0,0],t:"Ruído marrom quase não atrapalha o Whisper: o erro fica perto do limpo (6,4%)."}};
 var bars=$("bars"),ck="babble 0 dB";
-M.forEach(function(m){var r=document.createElement("div");r.className="r";r.innerHTML='<span class="lbl"><i style="--c:var('+m[1]+')"></i></span><div class="track"><div class="fill" style="--c:var('+m[1]+')"></div></div><span class="val"></span>';r.querySelector(".lbl").appendChild(document.createTextNode(m[0]));bars.appendChild(r)});
+M.forEach(function(m){var r=document.createElement("div");r.className="r";r.innerHTML='<span class="lbl"><i style="--c:var('+m[1]+')"></i></span><div class="track"><div class="fill" style="--c:var('+m[1]+')"></div><i class="ref"></i></div><span class="val"></span>';r.querySelector(".lbl").appendChild(document.createTextNode(m[0]));bars.appendChild(r)});
 Object.keys(D).forEach(function(k){var b=document.createElement("button");b.className="btn alt";b.type="button";b.textContent=k;b.setAttribute("aria-pressed",k===ck);b.onclick=function(){ck=k;[].forEach.call($("conds").children,function(x){x.setAttribute("aria-pressed",x===b)});drawBars()};$("conds").appendChild(b)});
 function fmt(x){return x.toFixed(1).replace(".",",")}
 function drawBars(zero){var d=D[ck];[].forEach.call(bars.children,function(r,i){var f=r.querySelector(".fill"),v=r.querySelector(".val");
-f.style.width=zero?"0":(d.w[i]/75*100)+"%";v.className="val"+(d.e[i]>0?" up":d.e[i]<0?" dn":"");v.innerHTML=fmt(d.w[i])+(d.e[i]>0?"<small>▲</small>":d.e[i]<0?"<small>▼</small>":"")});
+f.style.width=zero?"0":(d.w[i]/75*100)+"%";r.querySelector(".ref").style.left=(d.w[0]/75*100)+"%";v.className="val"+(d.e[i]>0?" up":d.e[i]<0?" dn":"");v.innerHTML=fmt(d.w[i])+(d.e[i]>0?"<small>▲</small>":d.e[i]<0?"<small>▼</small>":"")});
 bars.setAttribute("aria-label","WER por técnica, "+ck+": "+M.map(function(m,i){return m[0]+" "+fmt(d.w[i])+"%"}).join("; "));$("bcap").textContent=d.t}
+/* capa: ondas (com ruído e realçada) e texto digitado, em etapas */
+var FR={st:0,t0:0,raf:null,last:0};
+var FRASE="as escolas sozinhas não conseguem formar um bom profissional";
+function onda(t,ruido){var d="";for(var x=0;x<=300;x+=3){var env=Math.pow(Math.max(0,Math.sin((x+t*.04)*.028)),2);
+var y=30+22*env*Math.sin(x*.42+t*.012)+(ruido?(Math.random()-.5)*26:0);d+=(x?"L":"M")+x+" "+Math.max(2,Math.min(58,y)).toFixed(1)}return d}
+function flowFrame(now){FR.raf=requestAnimationFrame(flowFrame);if(now-FR.last<50)return;FR.last=now;
+$("wN").setAttribute("d",onda(now,true));$("wC").setAttribute("d",onda(now,false));
+var e=now-FR.t0,rows=document.querySelectorAll("#flow .fl-row"),st=e<1400?0:e<2800?1:2;
+[].forEach.call(rows,function(r,k){r.classList.toggle("act",k===st)});
+var n=st<2?0:Math.min(FRASE.length,Math.floor((e-2800)/55));$("ty").textContent=FRASE.slice(0,n);
+if(e>2800+FRASE.length*55+2600)FR.t0=now}
+function flow(on){cancelAnimationFrame(FR.raf);FR.raf=null;
+if(on&&R.dataset.motion!=="off"&&!matchMedia("(prefers-reduced-motion: reduce)").matches){FR.t0=performance.now();FR.raf=requestAnimationFrame(flowFrame)}
+else if(on){$("wN").setAttribute("d",onda(900,true));$("wC").setAttribute("d",onda(900,false));$("ty").textContent=FRASE;
+[].forEach.call(document.querySelectorAll("#flow .fl-row"),function(r){r.classList.add("act")})}}
+/* espectrogramas: alternar grupo de painéis */
+[].forEach.call(document.querySelectorAll("#spsel button"),function(b){b.onclick=function(){
+[].forEach.call(document.querySelectorAll("#spsel button"),function(x){x.setAttribute("aria-pressed",x===b)});
+[].forEach.call(document.querySelectorAll(".sp4"),function(g){g.hidden=g.dataset.g!==b.dataset.g})}});
 /* zoom nas figuras */
-[].forEach.call(document.querySelectorAll(".fig img"),function(im){im.onclick=function(){var z=$("zoom");z.querySelector("img").src=im.src;z.querySelector("img").alt=im.alt;z.hidden=false}});
+[].forEach.call(document.querySelectorAll(".fig img,.sp img"),function(im){im.onclick=function(){var z=$("zoom");z.querySelector("img").src=im.src;z.querySelector("img").alt=im.alt;z.hidden=false}});
 $("zoom").onclick=function(){this.hidden=true};
 /* cronômetro */
 var t0=null,acc=0,tick=null;
@@ -299,7 +389,7 @@ $("nbtn").onclick=function(){var o=$("notes").hidden;$("notes").hidden=!o;this.s
 function enter(i){var s=S[i];
 var st=R.dataset.motion==="off";
 [].forEach.call(s.querySelectorAll(".fill[data-w]"),function(f){var w=(f.dataset.w/f.dataset.max*100)+"%";if(st){f.style.width=w;return}f.style.width="0";setTimeout(function(){f.style.width=w},500)});
-if(s.id==="s5")pick(4);if(s.id==="s8"){if(st)drawBars();else{drawBars(true);setTimeout(drawBars,400)}}
+flow(s.id==="s1");if(s.id==="s5")pick(4);if(s.id==="s8"){if(st)drawBars();else{drawBars(true);setTimeout(drawBars,400)}}
 [].forEach.call(document.querySelectorAll("audio"),function(a){a.pause()})}
 function go(i,noHash,foc){i=Math.max(0,Math.min(S.length-1,i));stop();
 S.forEach(function(s,k){s.classList.toggle("on",k===i);s.classList.toggle("past",k<i);s.setAttribute("aria-hidden",k!==i);s.inert=k!==i;
@@ -316,7 +406,9 @@ $("prev").onclick=function(){go(cur-1,false,true)};$("next").onclick=function(){
 document.addEventListener("keydown",function(e){if(!$("set").hidden){if(e.key==="Escape")panel(false);return}
 if(!$("zoom").hidden){if(e.key==="Escape")$("zoom").hidden=true;return}
 var k=e.key;if(k==="ArrowRight"||k==="PageDown"||k===" "){e.preventDefault();go(cur+1,false,true)}else if(k==="ArrowLeft"||k==="PageUp"){go(cur-1,false,true)}
-else if(k==="Home"){go(0,false,true)}else if(k==="End"){go(S.length-1,false,true)}else if(k==="t"||k==="T"){toggleTimer()}else if(k==="n"||k==="N"){$("nbtn").click()}});
+else if(k==="Home"){go(0,false,true)}else if(k==="End"){go(S.length-1,false,true)}else if(k==="t"||k==="T"){toggleTimer()}else if(k==="n"||k==="N"){$("nbtn").click()}
+else if(k==="g"||k==="G"){var gi=S.indexOf($("s2g"));if(volta!==null&&(cur===gi||cur===gi+1)){go(volta,false,true);volta=null}else{volta=cur;go(gi,false,true)}}});
+var volta=null;
 var tx=null,ty=0;document.addEventListener("touchstart",function(e){tx=e.touches[0].clientX;ty=e.touches[0].clientY},{passive:true});
 document.addEventListener("touchend",function(e){if(tx===null)return;var d=e.changedTouches[0].clientX-tx,dy=e.changedTouches[0].clientY-ty;if(Math.abs(d)>60&&Math.abs(d)>Math.abs(dy)*1.5)go(cur+(d<0?1:-1),false,true);tx=null});
 /* ajustes */

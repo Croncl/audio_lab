@@ -75,8 +75,10 @@ A 20 dB, processar piorou (U-Net 17,3 / 0,895; sem filtro 20,0 / 0,910).
 | 080 | Kwok, Yip, Chng, IALP 2024 | Ajuste completo causa esquecimento |
 | 100 | Rijal et al., ICECCME 2025 | Ruído branco no treino: ganho modesto, nulo no tiny |
 | 055 | Chien, Sun, APSIPA 2024 | Adapter e augmentation adversarial (wav2vec2/HuBERT) |
+| — | Taal, Hendriks, Heusdens, Jensen, IEEE TASLP 2011 (DOI 10.1109/TASL.2011.2114881) | Define o STOI (10 kHz, 15 bandas de 1/3 de oitava até ~4,3 kHz, segmentos de 384 ms, β = −15 dB); validado com ouvintes humanos, não com ASR; limitação: não considera limiar absoluto (p. 2135). Lido em 28/11. |
 
 - Referências ABNT: `BIBLIOGRAFIA_E_MATRIZ.md` (há páginas a completar).
+- Conferidos no PDF em 28/11: 054 (Tab. III), 085 (Tab. 2-3), 066 (Tab. I), 036 e 091 batem com o relatório. Correções pendentes no .docx: OA é de Iwamoto et al. 2022 (citado via 054); +16,3 da Discussão é dev (70 falas), no teste é +15,9; ref. 091 com p. 110-120 e DOI 10.1109/THMS.2023.3339663.
 - Os demais artigos da curadoria **não foram lidos**: não apresentar como lidos.
 - 097 e 063: fora da seleção (097, no máximo, como trabalho futuro).
 - Relevância no relatório: 054, 091, 036, 059 e 068 sustentam o que foi feito; 085, 066, 080, 100 e 055 entram em trabalhos futuros.
@@ -102,7 +104,9 @@ LoRA com ruído (com controle só em áudio limpo e avaliação no limpo antes/d
 - Decisão nova: atualizar este arquivo.
 
 ## 10. Apresentação final (04/12)
-Feita em HTML a partir do modelo do usuário (28/11): `apresentacao/fonte.html` → `apresentacao/gerar_apresentacao.py` → `apresentacao/audio_lab_apresentacao.html` (arquivo único, offline). Só tema claro; cronômetro no canto (T inicia/pausa); notas do apresentador (N); 13 slides.
+Feita em HTML a partir do modelo do usuário (28/11): `apresentacao/fonte.html` → `apresentacao/gerar_apresentacao.py` → `apresentacao/audio_lab_apresentacao.html` (arquivo único, offline). Só tema claro; cronômetro no canto (T inicia/pausa); notas do apresentador (N); 15 slides.
+Revisão 28/11: capa com fluxo animado (ruído → realce → Whisper → texto); glossário em 2 slides após "O problema" (ruídos e SNR com áudios de `apresentacao/gerar_audios_glossario.py`; técnicas e medidas), tecla G vai e volta do glossário; espectrogramas em painéis separados (`figura_espectrogramas.py --paineis` → `docs/figuras/espectrogramas_babble0_paineis/`), 4 por vez, com botão para EDPs/Wiener; resultado principal com linha de referência "sem filtro". Métodos virou diagrama em leque (5 rotas comparadas em paralelo, não etapas em sequência); slide "Ouça": título "Soar mais limpo não é ser mais entendido" e cartão "Original (sem ruído)". Relatório 4.1: figura `docs/figuras/fluxo_rotas.png` (`figura_fluxo.py`) e equações nativas do Word substituem o fluxo em texto (pendente de colar no .docx).
+Observação (feita): na fala da figura de espectrogramas, a mistura teve transcrição vazia; no laps_test babble 0 dB, transcrições vazias foram mistura 6, sem filtro 16, U-Net 21, PM seletivo 20, Wiener+PM 51 (de 500; `resultados_asr/test/babble_0/falas_small.csv`). Em 4 execuções da figura, só Wiener+PM variou (77,8% em 3, 277,8% em 1, com repetição "o que é…"). Hipótese não verificada: temperature fallback do faster-whisper, que não é determinístico.
 **O assistente entrega:**
 1. Conteúdo slide a slide.
 2. Um prompt completo, com todas as informações, para gerar a apresentação a partir do modelo.
