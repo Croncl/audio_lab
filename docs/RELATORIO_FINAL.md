@@ -286,7 +286,7 @@ Nas condições testadas, nenhum pré-processamento usado sozinho (EDPs, Wiener 
 
 ## Declaração de uso de inteligência artificial
 
-Este trabalho foi desenvolvido com o auxílio do assistente de IA Claude (Anthropic), usado no chat e no Claude Code. A ferramenta apoiou o planejamento, a escrita e a adaptação de scripts de avaliação e de figuras, a execução dos experimentos na máquina do autor e a redação e revisão de trechos deste relatório. As decisões de método, a verificação dos resultados (todos os números vêm de arquivos de resultado do repositório) e a responsabilidade pelo conteúdo são do autor.
+Este trabalho contou com o auxílio do assistente de IA Claude (Anthropic) no código, na execução dos experimentos e na redação. As decisões de método, a verificação dos resultados e a responsabilidade pelo conteúdo são do autor.
 
 
 ## Referências
