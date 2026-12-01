@@ -1,146 +1,146 @@
-# EDP + STFT em áudio pt-BR: realce de fala clássico e neural
+# Ouvir não é entender: redução de ruído antes do reconhecimento de fala em português, só com CPU
 
-Trabalho de disciplina. Trata o espectrograma de fala como imagem e testa várias formas de reduzir ruído: **EDPs de difusão** (calor e Perona-Malik), **Wiener** e uma **U-Net** treinada. Cada técnica é medida de dois jeitos: por **qualidade do sinal** (SNR, distância log-espectral, STOI) e pelo **reconhecimento de fala** (WER do Whisper, local).
+Projeto final de Aprendizado Profundo. Pergunta: **limpar o áudio antes de transcrever faz o Whisper errar menos?**
 
-O relatório completo, com métodos, tabelas, o que funcionou e o que não funcionou, está em [`docs/RELATORIO.md`](docs/RELATORIO.md).
+Foram comparadas, em português brasileiro e só com CPU, quatro famílias de pré-processamento antes do Whisper `small` (faster-whisper):
+
+- EDPs de difusão no espectrograma (calor e Perona-Malik);
+- filtro de Wiener;
+- uma U-Net de máscara treinada no projeto (1,9 M de parâmetros);
+- a mistura do áudio da U-Net com o original.
+
+Relatório completo: [`docs/RELATORIO_FINAL.docx`](docs/RELATORIO_FINAL.docx) (fonte em [`docs/RELATORIO_FINAL.md`](docs/RELATORIO_FINAL.md)).
+Apresentação: [`apresentacao/audio_lab_apresentacao.html`](apresentacao/audio_lab_apresentacao.html) (arquivo único, abre offline no navegador).
 
 ## Principais resultados
 
-- **EDP sozinha não remove ruído.** O calor piora o sinal (difunde igual em tudo). O Perona-Malik é quase neutro. A melhor EDP é o PM **seletivo** (só age onde há ruído): +1,6 dB de SNR com ruído branco a 10 dB.
-- **Wiener** é bem melhor que qualquer EDP sozinha (+5 dB). A melhor combinação clássica é **Wiener + PM seletivo**.
-- **U-Net** (1,9 M de parâmetros, treinada no CETUC, testada no LapsBM) é a melhor com ruído forte: com ruído branco a 0 dB, +10,4 dB de SNR e +0,13 de STOI sobre o ruidoso. Com ruído fraco (20 dB), processar piora. A EDP depois da U-Net não ajuda.
-- **Para o ASR, nenhuma técnica ajudou.** O Whisper já é robusto a ruído, e o realce introduz distorções. A U-Net piora muito com babble a 0 dB (+16 pontos de WER). Ganhar em SNR/STOI não implica reduzir o WER.
-- **Limitação principal:** o ruído de treino e o de teste são sintéticos e da mesma família. O ganho em ruído real não foi medido.
+Avaliação final no `laps_test`: 500 falas de 25 locutores, aberto uma única vez, com tudo congelado antes. WER (%) do Whisper `small`. Os símbolos ↑ e ↓ indicam piora e melhora em relação a sem filtro, com IC 95% (bootstrap pareado) excluindo zero.
 
-> **Aviso (DC).** O LapsBM tem um deslocamento DC grande. Isso invalidou os SNRs *rotulados* dos primeiros experimentos de ASR, que foram refeitos (relatório, seção 14). O código atual remove o DC.
+| Condição | Sem filtro | PM seletivo | Wiener + PM sel. | U-Net | Mistura 0,5 |
+|---|---|---|---|---|---|
+| limpo | 6,4 | 6,4 | 6,6 | 6,2 | 6,6 |
+| branco 10 dB | 10,0 | 10,3 | 10,5 | 11,1 ↑ | 9,3 ↓ |
+| branco 5 dB | 17,1 | 16,3 | 16,6 | 20,6 ↑ | 15,1 ↓ |
+| branco 0 dB | 33,1 | 32,0 | 35,6 ↑ | 40,9 ↑ | 29,5 ↓ |
+| babble 10 dB | 9,3 | 9,4 | 10,6 ↑ | 10,6 ↑ | 8,7 ↓ |
+| babble 5 dB | 17,9 | 18,8 ↑ | 21,6 ↑ | 24,7 ↑ | 16,8 ↓ |
+| babble 0 dB | 54,8 | 56,0 | 64,3 ↑ | 70,7 ↑ | 50,5 ↓ |
+
+Fonte: [`docs/resultados/test_v2/`](docs/resultados/test_v2/). O ruído marrom e as condições a 20 dB estão no relatório.
+
+- **Realce puro não ajuda o Whisper.** A U-Net é a melhor técnica em qualidade do sinal (SNR e STOI), mas é a que mais piora o WER: +15,9 pontos com babble a 0 dB. EDP e Wiener também não reduzem o WER de forma útil.
+- **A mistura ajuda pouco, mas de forma consistente.** Somar metade do áudio da U-Net com metade do original (λ = 0,5, escolhido no `laps_dev`) reduziu o WER em todas as condições de branco e babble a 10 dB ou menos. A redução relativa foi de 6% a 12%.
+- **O mecanismo são as remoções.** A máscara apaga trechos de fala. Com babble a 0 dB, as palavras perdidas sobem de 11,9% para 18,1% com a U-Net, e a mistura as reduz para 9,4%.
+- **Lição:** SNR e STOI medem o que o ouvido humano percebe, não o que o reconhecedor precisa. O realce precisa ser avaliado no próprio reconhecedor.
+
+![Ganho de STOI contra variação do WER](docs/figuras/qualidade_vs_wer.png)
+
+**Custo em CPU** (fator de tempo real): U-Net 0,008; Whisper `small` 0,15. O realce custa pouco perto da transcrição.
+
+## Dados e protocolo
+
+São duas bases públicas da FalaBrasil (licença MIT), com papéis separados:
+
+| Base | Papel | Uso |
+|---|---|---|
+| **CETUC** | treino da U-Net | 8 locutores (11,3 h) para treino; 3 outros (4,6 h) para validação |
+| **LapsBM** | avaliação com o Whisper | `laps_dev`: 10 locutores, 200 falas, para escolhas (λ); `laps_test`: 25 locutores, 500 falas, aberto uma vez |
+
+- `laps_dev` e `laps_test` não têm locutores nem frases em comum ([`data/manifests/splits_v2.csv`](data/manifests/splits_v2.csv), gerado por `gerar_splits.py`).
+- **Ruído:** branco, babble (6 falas somadas) e marrom, gerado de forma determinística, com o SNR real conferido em cada mistura (`ruido_det.py`).
+- Protocolo completo em [`docs/PROTOCOLO_EXPERIMENTAL.md`](docs/PROTOCOLO_EXPERIMENTAL.md).
+
+Os papéis `lora_train` e `lora_dev` do `splits_v2.csv` foram preparados para o ajuste fino do Whisper com LoRA, que ficou como trabalho futuro e não foi executado.
+
+## Limitações
+
+- O LapsBM é fala lida, e o ruído é sintético.
+- Há um único reconhecedor (Whisper `small`) e uma única semente de treino.
+- Não há correção para comparações múltiplas.
+- A U-Net foi treinada com frases do CETUC que também aparecem no LapsBM.
+
+Lista completa na seção 9 do relatório.
 
 ## Estrutura
 
 ```
-edp_lab.py              biblioteca: STFT, EDPs, Wiener, máscaras, ruídos, métricas, gráficos
-run_lab.py              laboratório de espectrogramas e benchmark de qualidade do sinal
-edp_stft_passo_a_passo.ipynb   notebook explicado (comece por aqui)
-preparar_dados.py       baixa LapsBM/CETUC/coddef, converte para 16 kHz e gera manifestos CSV
-textutil.py             normalização de texto (números por extenso, sem pontuação) e WER
-benchmark_asr.py        WER do Whisper por técnica, ruído e SNR (com IC 95%)
-transcrever.py          transcreve um áudio com faster-whisper (CPU ou GPU NVIDIA)
-gravar.py               grava sua voz pelo microfone
-treino/                 U-Net: dados.py, modelo.py, treinar.py, avaliar.py, diagnostico.py
-registro.py             camada fina sobre o MLflow
+demo.py                 demonstração: grava ou carrega uma fala, adiciona ruído e compara sem filtro, U-Net e mistura
+benchmark_asr.py        WER/CER/S-D-I do Whisper por técnica, ruído e SNR, com IC 95% pareado
+ruido_det.py            ruído determinístico com SNR exato
+edp_lab.py              STFT, EDPs, Wiener, máscaras e métricas de sinal
+treino/                 U-Net: dados.py, modelo.py, treinar.py, avaliar.py (qualidade do sinal)
 modelos/unet_v1/best.pt modelo treinado (época 25)
-docs/                   RELATORIO.md, resultados/ (CSVs e gráficos), exploracao/
-inspecionar_hf.py, explorar_tar.py   exploram a estrutura dos datasets (já usados)
+gerar_splits.py         divisões sem vazamento (data/manifests/splits_v2.csv)
+preparar_dados.py       baixa LapsBM/CETUC, converte para 16 kHz e gera manifestos
+rodar_laps_test.sh      avaliação final no laps_test (uma condição por processo, retomável)
+juntar_laps_test.py     junta as condições em docs/resultados/test_v2/
+figuras_resultados.py, figura_espectrogramas.py, figura_fluxo.py   figuras do relatório e dos slides
+gerar_docx.py           gera docs/RELATORIO_FINAL.docx a partir do .md (pandoc)
+apresentacao/           slides em HTML (fonte.html -> gerar_apresentacao.py)
+docs/                   relatório, protocolo, bibliografia, resultados (CSVs e gráficos) e figuras
+textutil.py             normalização de texto e WER
+run_lab.py, edp_stft_passo_a_passo.ipynb   laboratório inicial de EDPs em espectrogramas
+transcrever.py, gravar.py                  transcrição e gravação simples
 ```
 
 `data/`, `outputs*/`, `resultados_*/`, `meus_audios*/`, `mlflow.db` e `mlartifacts/` são gerados localmente e não ficam no Git.
 
 ## Instalação
 
-```powershell
-py -m venv .venv
-.venv\Scripts\Activate.ps1
-python -m pip install --upgrade pip
+```bash
+python3 -m venv .venv && source .venv/bin/activate     # Windows: py -m venv .venv; .venv\Scripts\Activate.ps1
 pip install -r requirements.txt
 ```
 
-Linux/macOS: `python3 -m venv .venv && source .venv/bin/activate`.
+O `faster-whisper` baixa os pesos do modelo na primeira execução; depois roda offline. Tudo roda em CPU. Se houver GPU NVIDIA com CUDA, ela é usada automaticamente. GPU AMD não é aproveitada.
 
-O `torch` instalado pelo `pip` pode vir sem CUDA. Para treinar em GPU NVIDIA, instale a versão com CUDA pelo seletor de [pytorch.org](https://pytorch.org). Os scripts de ASR (`benchmark_asr.py`, `transcrever.py`) usam CUDA automaticamente se existir e funcionar; senão, caem para a CPU. GPU AMD não é aproveitada (o `faster-whisper` só tem CUDA e CPU).
+## Como reproduzir
 
-## Passo a passo
-
-### 1. Teste rápido (sem internet)
-
-```powershell
-python run_lab.py --sintetico
-```
-
-### 2. Laboratório com áudio real
-
-```powershell
-python run_lab.py --audio minha_fala.wav --snr 10 --iter 3
-python run_lab.py --pasta meus_audios --n 5 --benchmark
-python gravar.py --seg 6 --saida meus_audios/fala1.wav     # pip install sounddevice
-```
-
-### 3. Datasets pt-BR (FalaBrasil, Hugging Face, licença MIT)
-
-```powershell
-python inspecionar_hf.py
+```bash
+# 1. Dados e divisões
 python preparar_dados.py --dataset lapsbm
 python preparar_dados.py --dataset cetuc --splits train --max-locutores 8
 python preparar_dados.py --dataset cetuc --splits dev --max-locutores 3
+python gerar_splits.py
+
+# 2. Treino da U-Net (~9 min por época em CPU; 30 épocas)
+python treino/treinar.py --teste-rapido          # só para ver se roda
+python treino/treinar.py --nome unet_v1 --epocas 30
+
+# 3. Escolha do λ no laps_dev (exemplo: babble)
+python benchmark_asr.py --papel laps_dev --por-locutor 0 --modelo small --ruido babble --snrs 10 5 0 \
+    --frentes nenhum unet mistura --lambdas 0.3 0.5 0.7 --saida resultados_asr/dev/babble
+
+# 4. Avaliação final no laps_test (uma única vez) e tabelas
+bash rodar_laps_test.sh
+python juntar_laps_test.py
+python figuras_resultados.py
 ```
 
-Gera `data/manifests/*.csv` com áudio em 16 kHz mono. LapsBM: 35 locutores, 0,9 h. CETUC usado no treino: 8 locutores (11,3 h) para treino e 3 (4,6 h) para validação.
+### Demonstração
 
-### 4. Reconhecimento de fala
-
-```powershell
-python transcrever.py data/proc/lapsbm/test/<locutor>/<fala>.wav --modelo small
-python benchmark_asr.py --modelo small --por-locutor 2 --snrs 10 5 0 --ruido babble `
-    --frentes nenhum wiener+pm_sel unet unet+pm_sel --saida resultados_asr/babble
+```bash
+python demo.py --gravar 6 --ruido babble --snr 5 --referencia "frase que eu disser"
+python demo.py minha_fala.wav --ruido branco --snr 0
 ```
 
-Frentes: `nenhum`, `perona_malik`, `wiener`, `wiener+pm`, `pm_seletivo`, `wiener+pm_sel`, `unet`, `unet+pm_sel`. Ruídos: `branco`, `rosa`, `marrom`, `babble`. Na primeira vez, o faster-whisper baixa os pesos do modelo; depois roda offline. Use o modelo `small` ou maior: com o `tiny`, o Whisper alucina em ruído forte e o experimento mede o modelo, não o realce.
+A demonstração mostra o texto, o WER, os áudios e os espectrogramas de cada versão. Numa fala só, o resultado varia bastante. O efeito médio só aparece no conjunto de 500 falas.
 
-### 5. Treino e avaliação da U-Net
+## Referências principais
 
-```powershell
-python treino/treinar.py --teste-rapido                    # 1 a 2 min, só para ver se roda
-python treino/treinar.py --nome unet_v1 --epocas 30 --mlflow
-python treino/avaliar.py --modelo modelos/unet_v1/best.pt --mlflow
-```
+- Wang, Zhao e Qian (ICASSP 2025): o realce antes do Whisper piora o WER, e somar o áudio original recupera o desempenho.
+- O'Shaughnessy (IEEE THMS 2024): revisão de métodos de realce de fala.
+- Perona e Malik (1990): difusão anisotrópica.
+- Ronneberger, Fischer e Brox (2015): U-Net.
+- Taal et al. (2011): STOI.
+- Radford et al. (2023): Whisper.
+- FalaBrasil, *Speech datasets in Brazilian Portuguese*: https://github.com/falabrasil/speech-datasets
 
-Na CPU, o treino leva ~9 min por época; numa GPU NVIDIA é bem mais rápido.
-
-### 6. Painel MLflow
-
-```powershell
-mlflow ui --backend-store-uri sqlite:///mlflow.db
-```
-
-Abre em `http://localhost:5000`, com as curvas de treino e as métricas da avaliação.
-
-## Métodos
-
-| Nome | O que é |
-|---|---|
-| `calor`, `perona_malik` | EDPs na magnitude do espectrograma (dB) |
-| `wiener` | Redução de ruído clássica (ruído estimado nas pausas) |
-| `wiener+pm` | Wiener, depois Perona-Malik em todo o espectrograma |
-| `pm_seletivo` | Perona-Malik só onde há ruído (máscara pelo piso de ruído) |
-| `wiener+pm_sel` | Wiener, depois PM seletivo (melhor combinação clássica) |
-| `pm_vales` | PM só nos vales entre harmônicos (**resultado negativo**, mantido como registro) |
-| `unet` | Máscara aprendida por uma U-Net sobre o espectrograma |
-| `unet+pm_sel` | U-Net, depois PM seletivo (não ajuda) |
-
-## Parâmetros principais (`run_lab.py`)
-
-| Flag | Padrão | O que faz |
-|---|---|---|
-| `--snr` | 10 | SNR do ruído branco adicionado (dB) |
-| `--iter` | 3 | Iterações da EDP (mais não é melhor) |
-| `--iter-sel` | 10 | Iterações do PM seletivo |
-| `--D`, `--dt` | 0.2 | Calor e passo do PM (máx. 0.25) |
-| `--kappa` | 10 | Limiar de borda do PM, em dB |
-| `--duracao` | 4 | Segundos analisados por áudio |
-| `--benchmark` | | SNR 20/10/5/0 dB em todos os áudios |
-
-## Limitações
-
-Ruído sintético (branco, rosa, marrom, babble montado), um único treino e uma semente, 11 h de treino, 70 falas no ASR, um modelo Whisper (`small`). Detalhes e a lista completa na seção 19 do relatório.
-
-## Referências
-
-- FalaBrasil, Speech Datasets in Brazilian Portuguese: github.com/falabrasil/speech-datasets
-- Perona & Malik (1990), *Scale-space and edge detection using anisotropic diffusion*
-- Ronneberger, Fischer & Brox (2015), *U-Net: Convolutional Networks for Biomedical Image Segmentation*
-- Taal et al. (2011), *An algorithm for intelligibility prediction of time-frequency weighted noisy speech* (STOI)
+Referências completas no relatório.
 
 ## Nota: duas definições de LSD
 
-- `edp_lab.lsd_db` (usada em `run_lab.py`): STFT do librosa, n_fft 512, hop 128, piso de -80 dB.
+- `edp_lab.lsd_db` (usada em `run_lab.py`): STFT do librosa, n_fft 512, hop 128, piso de −80 dB.
 - `treino/avaliar.py`: STFT do scipy (`nperseg=512`, `noverlap=384`), sem piso, log com epsilon 1e-5.
 
-Os valores NÃO são comparáveis entre os dois. Não misturar números de LSD de scripts diferentes.
+Os valores não são comparáveis entre os dois scripts.
