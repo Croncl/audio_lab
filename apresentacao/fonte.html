@@ -160,7 +160,7 @@ nav .b[aria-pressed="true"]{background:var(--ta);border-color:var(--am)}
 <div class="g g3">
 <div class="c rv" style="--i:2"><h3><span class="ic tb">📺</span>Ruído branco</h3><p>Chiado constante, como TV fora do ar. Mesma energia em todas as frequências, do grave ao agudo.</p><audio controls preload="auto" src="{{wav:apresentacao/audios/glossario/ruido_branco.wav}}"></audio></div>
 <div class="c rv" style="--i:3"><h3><span class="ic tr">🗣️</span>Babble</h3><p>Burburinho de várias pessoas falando, como num restaurante. Aqui: 6 falas de outros locutores somadas. O mais difícil, porque <b>parece fala</b>.</p><audio controls preload="auto" src="{{wav:apresentacao/audios/glossario/ruido_babble.wav}}"></audio></div>
-<div class="c rv" style="--i:4"><h3><span class="ic ta">🌊</span>Ruído marrom</h3><p>Ronco grave, como motor ou trovão distante. Energia concentrada nos graves. A U-Net <b>não</b> o viu no treino.</p><audio controls preload="auto" src="{{wav:apresentacao/audios/glossario/ruido_marrom.wav}}"></audio></div></div>
+<div class="c rv" style="--i:4"><h3><span class="ic ta">🌊</span>Ruído marrom</h3><p>Ronco grave, como motor ou trovão distante. Energia concentrada nos graves. Estava no treino da U-Net, mas não entrou na escolha do λ da mistura.</p><audio controls preload="auto" src="{{wav:apresentacao/audios/glossario/ruido_marrom.wav}}"></audio></div></div>
 <div class="c rv" style="--i:5"><h3 style="margin-top:0">SNR (<i>signal-to-noise ratio</i>), em dB: quanto a voz é mais forte que o ruído</h3><p>Quanto <b>menor</b> o número, mais difícil. Mesma frase, com babble:</p>
 <div class="snr3"><div><b>20 dB</b><p>voz 100× mais forte que o ruído</p><audio controls preload="auto" src="{{wav:apresentacao/audios/glossario/fala_snr20.wav}}"></audio></div>
 <div><b>10 dB</b><p>voz 10× mais forte</p><audio controls preload="auto" src="{{wav:apresentacao/audios/glossario/fala_snr10.wav}}"></audio></div>
@@ -184,20 +184,24 @@ nav .b[aria-pressed="true"]{background:var(--ta);border-color:var(--am)}
 <section class="s" id="s3" aria-label="Hipóteses" data-n="Três hipóteses, em ordem de complexidade. Clique em cada cartão para revelar o resultado só no fim da explicação, ou deixe para revelar na conclusão."><div class="in">
 <p class="eb rv">Hipóteses</p><h2 class="rv" style="--i:1">Três jeitos de limpar o áudio, <span class="mk">três apostas</span></h2>
 <div class="g g3">
-<button class="c hyp rv" style="--i:2;--hc:var(--ro);--ht:var(--tr)" type="button"><span class="n" style="background:var(--m1)">H1</span><h3>EDP de difusão</h3><p>Tratar o espectrograma como imagem e suavizá-lo (calor, Perona-Malik) reduz o ruído e o erro.</p><p class="verd up">✗ Não reduziu o WER</p></button>
+<button class="c hyp rv" style="--i:2;--hc:var(--ro);--ht:var(--tr)" type="button"><span class="n" style="background:var(--m1)">H1</span><h3>EDP de difusão</h3><p>Tratar o espectrograma como imagem e suavizá-lo (calor, Perona-Malik) reduz o ruído e o erro.</p><p class="verd up">✗ Não reduziu o WER de forma útil</p></button>
 <button class="c hyp rv" style="--i:3;--hc:var(--ro);--ht:var(--tr)" type="button"><span class="n" style="background:var(--m3)">H2</span><h3>U-Net (aprendizado profundo)</h3><p>Uma rede treinada para estimar uma máscara de ruído limpa o sinal e o Whisper acerta mais.</p><p class="verd up">✗ Melhor sinal, pior reconhecimento</p></button>
 <button class="c hyp rv" style="--i:4;--hc:var(--gr);--ht:var(--tg)" type="button"><span class="n" style="background:var(--m4)">H3</span><h3>Mistura com o original</h3><p>Fazer a média do áudio da U-Net com o original (metade de cada) devolve a fala que a máscara apagou.</p><p class="verd dn">✓ Melhora pequena e consistente</p></button></div>
 <p class="cap rv" style="--i:5">Clique em cada hipótese para revelar o resultado.</p></div></section>
 
-<section class="s" id="s4" aria-label="Dados e protocolo" data-n="Ponto importante para a banca: separação sem vazamento. O laps_dev serviu para escolher o lambda da mistura; o laps_test foi aberto uma única vez, com tudo congelado. O intervalo de confiança vem de bootstrap pareado."><div class="in">
-<p class="eb rv">Dados e protocolo</p><h2 class="rv" style="--i:1">Corpora públicos, <span class="mk">teste aberto uma única vez</span></h2>
-<div class="g g4">
-<div class="c stat rv" style="--i:2"><b>CETUC</b><p>treino da U-Net (FalaBrasil)</p></div>
-<div class="c stat rv" style="--i:3"><b>200</b><p>falas, 10 locutores: <b>laps_dev</b>, para escolhas</p></div>
-<div class="c stat rv" style="--i:4"><b>500</b><p>falas, 25 locutores: <b>laps_test</b>, aberto uma vez</p></div>
-<div class="c stat rv" style="--i:5"><b>0</b><p>frases ou locutores em comum entre dev e teste</p></div></div>
+<section class="s" id="s4" aria-label="Dados e protocolo" data-n="Ponto importante para a banca: são duas bases diferentes. O CETUC só treina a U-Net; o LapsBM só avalia (o Whisper não é treinado). Separação sem vazamento. A U-Net foi treinada nos locutores train do CETUC e validada nos locutores dev do CETUC (escolha da época 25); são locutores diferentes, mas leem as mesmas frases. O laps_dev serviu para escolher o lambda da mistura; o laps_test foi aberto uma única vez, com tudo congelado. Os papéis lora_train e lora_dev do splits_v2.csv não foram usados: o LoRA ficou como trabalho futuro. O intervalo de confiança vem de bootstrap pareado."><div class="in">
+<p class="eb rv">Dados e protocolo</p><h2 class="rv" style="--i:1">Duas bases separadas: <span class="mk">uma treina, a outra avalia</span></h2>
+<div class="g g2">
+<div class="c rv" style="--i:2;border-top:5px solid var(--m3);cursor:default"><p class="eb" style="margin:0">Base 1 · para treinar a U-Net</p><h3 style="margin:.15rem 0 0">CETUC</h3>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:.8rem;margin-top:.4rem"><div class="stat"><b>11,3 h</b><p>8 locutores (<i>train</i>): <strong>treino</strong></p></div>
+<div class="stat"><b>4,6 h</b><p>3 outros locutores (<i>dev</i>): <strong>validação</strong>, escolha da época</p></div></div>
+<p style="font-size:.85rem;margin:.6rem 0 0;color:var(--mut)">Só a U-Net usa esta base. O Whisper não é treinado.</p></div>
+<div class="c rv" style="--i:3;border-top:5px solid var(--m4);cursor:default"><p class="eb" style="margin:0">Base 2 · para avaliar com o Whisper</p><h3 style="margin:.15rem 0 0">LapsBM</h3>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:.8rem;margin-top:.4rem"><div class="stat"><b>200</b><p>falas, 10 locutores: <strong>laps_dev</strong>, escolha do λ</p></div>
+<div class="stat"><b>500</b><p>falas, 25 locutores: <strong>laps_test</strong>, aberto uma vez</p></div></div>
+<p style="font-size:.85rem;margin:.6rem 0 0;color:var(--mut)">Dev e teste: 0 locutores e 0 frases em comum. Nenhum locutor do LapsBM está no treino.</p></div></div>
 <div class="g g3">
-<div class="c rv" style="--i:6"><div class="ic tb">🎚️</div><h3>Ruído controlado</h3><p>Branco, babble (várias vozes) e marrom, a 20, 10, 5 e 0 dB (os mesmos tipos usados no treino da U-Net; os locutores do teste são inéditos). Determinístico: mesma semente para todas as técnicas.</p></div>
+<div class="c rv" style="--i:6"><div class="ic tb">🎚️</div><h3>Ruído controlado</h3><p>Branco e babble (várias vozes) a 20, 10, 5 e 0 dB; marrom a 10, 5 e 0 dB. São tipos usados no treino da U-Net; os locutores do teste são inéditos. Determinístico: mesma semente para todas as técnicas.</p></div>
 <div class="c rv" style="--i:7"><div class="ic tp">📏</div><h3>Métricas</h3><p>WER e CER; substituições, remoções e inserções; SNR e STOI para a qualidade do sinal.</p></div>
 <div class="c rv" style="--i:8"><div class="ic tg">🎲</div><h3>Estatística</h3><p>IC 95% por bootstrap pareado (2.000 reamostras). Só é "melhora" se o intervalo não incluir zero.</p></div></div>
 <p class="src rv" style="--i:9">Fonte: data/manifests/splits_v2.csv; protocolo em docs/PROTOCOLO_EXPERIMENTAL.md.</p></div></section>
@@ -285,13 +289,13 @@ nav .b[aria-pressed="true"]{background:var(--ta);border-color:var(--am)}
 <section class="s" id="s12" aria-label="Limitações e trabalhos futuros" data-n="Seja honesto sobre os limites: fala lida, ruído sintético, um único reconhecedor, sem correção para comparações múltiplas. O próximo passo natural é ajustar o próprio Whisper (LoRA) em vez de limpar o áudio."><div class="in">
 <p class="eb rv">Limites e próximos passos</p><h2 class="rv" style="--i:1">O que este resultado <span class="mk">não garante</span></h2>
 <div class="g g2">
-<div class="c rv" style="--i:2"><div class="ic tr">⚠️</div><h3>Limitações</h3><ul><li>Fala lida (LapsBM) e ruído sintético; sem ruído real sistemático.</li><li>Um reconhecedor (Whisper small) e uma semente de treino.</li><li>O ruído marrom quase não afetou o Whisper: não testa generalização.</li><li>Sem correção para comparações múltiplas.</li></ul></div>
+<div class="c rv" style="--i:2"><div class="ic tr">⚠️</div><h3>Limitações</h3><ul><li>Fala lida (LapsBM) e ruído sintético; sem ruído real sistemático.</li><li>Um reconhecedor (Whisper small) e uma semente de treino.</li><li>Todos os tipos de ruído do teste estavam no treino da U-Net (só os locutores são novos); o marrom quase não afetou o Whisper.</li><li>A U-Net treinou com todas as frases do CETUC, inclusive frases que também aparecem no LapsBM.</li><li>Sem correção para comparações múltiplas.</li></ul></div>
 <div class="c rv" style="--i:3"><div class="ic tg">🔭</div><h3>Trabalhos futuros</h3><ul><li>Ajustar o Whisper com LoRA e ruído, medindo o esquecimento no limpo.</li><li>Ruído real e fala espontânea.</li><li>Mistura adaptativa ao SNR estimado.</li></ul></div></div></div></section>
 
 <section class="s" id="s13" aria-label="Conclusão" data-n="Feche com a frase do título. Três pontos: realce puro piora, mistura melhora pouco mas de forma consistente, e métricas de sinal não substituem medir no reconhecedor. Abra para perguntas."><div class="in">
 <p class="eb rv">Conclusão</p><h2 class="rv" style="--i:1">Ouvir não é entender: <span class="mk">meça no reconhecedor</span></h2>
 <div class="g g3">
-<div class="c rv" style="--i:2"><div class="ic tr">✗</div><h3>Realce puro piora</h3><p>EDPs, Wiener e U-Net, usados sozinhos, não reduziram o WER; a U-Net chegou a +15,9 pontos (babble 0 dB).</p></div>
+<div class="c rv" style="--i:2"><div class="ic tr">✗</div><h3>Realce puro piora</h3><p>PM seletivo, Wiener+PM e U-Net, usados sozinhos, não reduziram o WER de forma útil (única exceção: −0,4 ponto do PM seletivo no marrom 0 dB); a U-Net chegou a +15,9 pontos (babble 0 dB).</p></div>
 <div class="c rv" style="--i:3"><div class="ic tg">✓</div><h3>Mistura ajuda</h3><p>De 6% a 12% menos erro em todas as condições de branco e babble a 10 dB ou menos, confirmadas no teste.</p></div>
 <div class="c rv" style="--i:4"><div class="ic tb">📏</div><h3>Lição</h3><p>SNR e STOI medem o que o ouvido humano percebe, não o que o reconhecedor precisa.</p></div></div>
 <div class="c tb rv" style="--i:5"><p><b>Código e resultados:</b> github.com/Croncl/audio_lab · <b>Perguntas?</b></p></div></div></section>
