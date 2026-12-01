@@ -1,7 +1,7 @@
 # Ouvir não é entender: redução de ruído antes do reconhecimento de fala em português, só com CPU
 
 ::: {custom-style="Cabecalho"}
-**Autor:** Cristovão Lacerda Cronje (com auxílio de IA: Claude, da Anthropic; ver Declaração de uso de inteligência artificial)\
+**Autor:** Cristovão Lacerda Cronje (com auxílio de IA; ver Declaração de uso de IA)\
 **Disciplina:** Aprendizado Profundo, Bacharelado em Tecnologia da Informação\
 **Data:** 30/11/2026\
 **Código e dados de resultado:** https://github.com/Croncl/audio_lab
