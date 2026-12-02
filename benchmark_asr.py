@@ -209,7 +209,7 @@ CORES_GRAF = {"nenhum": "#8a8985", "pm_seletivo": "#00b894", "wiener+pm_sel": "#
 ROT_GRAF = {"nenhum": "Sem filtro", "unet": "U-Net", "wiener+pm_sel": "Wiener + PM seletivo"}
 
 
-def grafico(resumo, saida, modelo):
+def grafico(resumo, saida, modelo, ruido="branco"):
     import matplotlib.pyplot as plt
     cond = list(dict.fromkeys(resumo.condicao))
     rot = ["limpo" if c == "limpo" else f"{c[3:]} dB" for c in cond]
@@ -222,7 +222,7 @@ def grafico(resumo, saida, modelo):
         ax.errorbar(range(len(cond)), d.WER, yerr=[d.WER - d.WER_ic_lo, d.WER_ic_hi - d.WER], color=cor, lw=2,
                     marker="o", ms=5, capsize=3, label=rot_fr)
     ax.set_xticks(range(len(cond)), rot)
-    ax.set_xlabel("Condição (SNR do ruído branco adicionado)")
+    ax.set_xlabel(f"Condição (SNR do ruído {ruido} adicionado)")
     ax.set_ylabel("WER (%)  ↓")
     ax.set_title(f"Whisper {modelo}: WER por condição e técnica de realce (barras = IC 95%)")
     ax.legend()
@@ -302,7 +302,7 @@ def main():
     df.to_csv(out / f"falas_{a.modelo}.csv", index=False)
     resumo = resumir(df, a.frentes)
     resumo.to_csv(out / f"resumo_{a.modelo}.csv", index=False)
-    grafico(resumo, out / f"wer_{a.modelo}.png", a.modelo)
+    grafico(resumo, out / f"wer_{a.modelo}.png", a.modelo, a.ruido)
 
     dur = falas.dur_s.sum() * len(a.frentes) * ((not a.sem_limpo) + len(a.snrs))
     print(f"\nTempo de reconhecimento: {df.attrs['tempo_asr_s'] / 60:.1f} min para {dur / 60:.0f} min de áudio "

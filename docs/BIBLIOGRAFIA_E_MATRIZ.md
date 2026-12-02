@@ -89,7 +89,7 @@ Status do MB frente ao `PROMPT_MB_bibliografia.md`: **concluído com pendências
 - **Confiança:** [F].
 
 ### 080 — Kwok, Yip & Chng (regularização em dois estágios)
-- **Referência:** KWOK, C. Y.; YIP, J. Q.; CHNG, E. S. Low resource language adaptation using two-stage regularization for multilingual ASR. In: INTERNATIONAL CONFERENCE ON ASIAN LANGUAGE PROCESSING (IALP), 2024. p. 332-. DOI: 10.1109/IALP63756.2024.10661108. Página final: não consta.
+- **Referência:** KWOK, C. Y.; YIP, J. Q.; CHNG, E. S. Low resource language adaptation using two-stage regularization for multilingual ASR. In: INTERNATIONAL CONFERENCE ON ASIAN LANGUAGE PROCESSING (IALP), 2024. p. 332-337. DOI: 10.1109/IALP63756.2024.10661108.
 - **Problema/dados:** adaptar o Whisper a idiomas pouco vistos sem esquecer os usados. Common Voice: galego e hindi (alvo), inglês e alemão (esquecimento); 10 h de treino, 1 h de validação e 1 h de teste por idioma.
 - **Método:** Whisper small e large-v2, parâmetros completos (não é LoRA). Estágio 1: MAS (regularização forte), 2 épocas, lr inicial 8e-5; estágio 2: ER (replay de 1 h), 1 época, lr 1e-5. AdamW, batch 4, ReduceLROnPlateau, ~meio dia numa A40.
 - **Resultados (small, WER %):** zero-shot gl 33,21, hi 82,02, en 14,57, de 14,00. FT sem regularização: gl 14,06, hi 22,70, mas **alemão 14,00 → >100 %** (perda total). MAS-ER: média 16,09 → 15,46 (ciente do idioma) e 18,59 → 15,52 (agnóstico).
@@ -178,7 +178,7 @@ Status do MB frente ao `PROMPT_MB_bibliografia.md`: **concluído com pendências
 
 - CHIEN, J.-T.; SUN, W.-Y. Adversarial augmentation and adaptation for speech recognition. In: ASIA PACIFIC SIGNAL AND INFORMATION PROCESSING ASSOCIATION ANNUAL SUMMIT AND CONFERENCE (APSIPA ASC), 2024. DOI: 10.1109/APSIPAASC63619.2025.10848962. **[páginas: não consta]**
 - GOUR, G. B.; UDAYASHANKARA, V.; BADAKH, D. K.; KULKARNI, Y. A. Quest for speech enhancement method in the analysis of pathological voices. **Circuits, Systems, and Signal Processing**, v. 42, p. 3617-3648, 2023. DOI: 10.1007/s00034-022-02286-y.
-- KWOK, C. Y.; YIP, J. Q.; CHNG, E. S. Low resource language adaptation using two-stage regularization for multilingual ASR. In: INTERNATIONAL CONFERENCE ON ASIAN LANGUAGE PROCESSING (IALP), 2024. p. 332-. DOI: 10.1109/IALP63756.2024.10661108. **[página final: não consta]**
+- KWOK, C. Y.; YIP, J. Q.; CHNG, E. S. Low resource language adaptation using two-stage regularization for multilingual ASR. In: INTERNATIONAL CONFERENCE ON ASIAN LANGUAGE PROCESSING (IALP), 2024. p. 332-337. DOI: 10.1109/IALP63756.2024.10661108.
 - LIU, Y.; QU, D. Parameter-efficient fine-tuning of Whisper for low-resource speech recognition. In: INTERNATIONAL SEMINAR ON ARTIFICIAL INTELLIGENCE, NETWORKING AND INFORMATION TECHNOLOGY (AINIT), 5., 2024. p. 1522-1525. DOI: 10.1109/AINIT61980.2024.10581773. **[página final a conferir]**
 - MAHESHWARI, G.; IVANOV, D.; JOHANNET, T.; EL HADDAD, K. ASR benchmarking: need for a more representative conversational dataset. In: IEEE INTERNATIONAL CONFERENCE ON ACOUSTICS, SPEECH AND SIGNAL PROCESSING (ICASSP), 2025. DOI: 10.1109/ICASSP49660.2025.10888906. **[páginas: não consta]**
 - NIU, T.; QU, D.; CHEN, Y.; HU, H. Enhancing large-scale pre-trained models with Mixer for far-field ASR. In: INTERNATIONAL CONFERENCE ON ARTIFICIAL INTELLIGENCE AND COMPUTER ENGINEERING (ICAICE), 5., 2024. p. 972-976. DOI: 10.1109/ICAICE63571.2024.10864289.

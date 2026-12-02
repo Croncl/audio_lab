@@ -64,6 +64,10 @@ ESTILOS = {
     "ImageCaption": estilo("ImageCaption", "Image Caption", "Normal",
                            '<w:spacing w:before="0" w:after="240"/><w:ind w:left="567" w:right="567"/><w:jc w:val="center"/>',
                            '<w:i w:val="0"/><w:sz w:val="20"/><w:szCs w:val="20"/>'),
+    # título da tabela (ABNT: acima da tabela, "Tabela N. ..."); vem da linha "Table: ..." do .md
+    "TableCaption": estilo("TableCaption", "Table Caption", "Normal",
+                           '<w:keepNext/><w:spacing w:before="240" w:after="60"/><w:jc w:val="center"/>',
+                           '<w:i w:val="0"/><w:sz w:val="20"/><w:szCs w:val="20"/>'),
     "TOCHeading": estilo("TOCHeading", "TOC Heading", "Heading2", '<w:pageBreakBefore/><w:jc w:val="center"/><w:outlineLvl w:val="9"/>',
                          extra='<w:next w:val="BodyText"/>'),
     "Table": '<w:style w:type="table" w:default="1" w:styleId="Table"><w:name w:val="Table"/>'
@@ -77,6 +81,9 @@ ESTILOS = {
              '<w:vAlign w:val="bottom"/></w:tcPr></w:tblStylePr></w:style>',
 }
 NOVOS = [estilo("TabelaTexto", "Tabela Texto", "Normal", '<w:spacing w:before="0" w:after="0"/>',
+                '<w:sz w:val="20"/><w:szCs w:val="20"/>'),
+         # fonte da tabela (ABNT: abaixo da tabela); no .md, ::: {custom-style="FonteTabela"}
+         estilo("FonteTabela", "FonteTabela", "Normal", '<w:spacing w:before="60" w:after="240"/><w:jc w:val="center"/>',
                 '<w:sz w:val="20"/><w:szCs w:val="20"/>'),
          estilo("Cabecalho", "Cabecalho", "Normal", '<w:spacing w:before="0" w:after="240" w:line="300" w:lineRule="auto"/>'),
          estilo("TOC2", "toc 2", "Normal", '<w:spacing w:before="0" w:after="80"/>'),
