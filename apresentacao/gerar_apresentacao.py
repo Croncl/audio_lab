@@ -2,7 +2,7 @@
 gerar_apresentacao.py: monta apresentacao/audio_lab_apresentacao.html (arquivo único, funciona offline)
 a partir de apresentacao/fonte.html, embutindo figuras e áudios como data URI.
 
-    .venv/bin/python apresentacao/gerar_apresentacao.py
+    python apresentacao/gerar_apresentacao.py      # precisa de Pillow e dos .wav (ver extrair_audios.py)
 
 Marcadores na fonte: {{img:caminho.png}} e {{wav:caminho.wav}} (caminhos relativos à raiz do projeto).
 Figuras grandes (> 400 KB) viram JPEG de até 1800 px de largura, para o arquivo final não ficar pesado.

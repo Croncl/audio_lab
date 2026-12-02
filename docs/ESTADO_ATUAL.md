@@ -1,23 +1,29 @@
-# Estado atual (M00, 24/11/2026)
+# Estado atual (02/12/2026)
 
-## Implementado e reproduzido [F]
-- STFT, EDPs (calor, Perona-Malik, PM seletivo, PM vales), Wiener, combinações (edp_lab.py, run_lab.py)
-- Preparo de dados FalaBrasil (preparar_dados.py, textutil.py); LapsBM baixado de novo nesta máquina
-- Benchmark de ASR com faster-whisper e IC pareado (benchmark_asr.py)
-- U-Net de máscara, 1.942.289 parâmetros (treino/), modelos/unet_v1/best.pt (época 25)
-- Relatório docs/RELATORIO.md, seções 1-22
-- Reprodução: ver docs/resultados/m00_reproducao.md
+Versão anterior (M00, 24/11) no histórico do Git. Contexto completo e decisões: `docs/contexto/CONTEXTO_MESTRE_v2.md`.
 
-## Não existe [F]
-- atualizar_repro.py, requirements-lock.txt, verificar_ambiente.py, teste_real.py, seção 23 do relatório (L3)
-- Script que gerou as tabelas 5.1-5.3 do relatório (L6); outputs_qualidade* têm só o locutor F004
-- Ruído real (L4); fine-tuning do Whisper; harness HF; divisão dev/test do LapsBM
+## Entregue
+- Relatório final: `docs/RELATORIO_FINAL.docx`, editado direto no Word (o `.md` é a versão de partida; `gerar_docx.py` não sobrescreve sem `--forcar`).
+- Apresentação (04/12): `apresentacao/audio_lab_apresentacao.html`, arquivo único e offline. Em 02/12 foi remontada no Linux a partir de `fonte.html` e saiu idêntica, byte a byte, à versão do Git.
+- Avaliação final no `laps_test` (28/11, 500 falas, aberto uma vez): `docs/resultados/test_v2/`.
+- Demonstração: `demo.py`. Figuras: `docs/figuras/`. Grafo do projeto: `graphify-out/`.
 
-## Restrições
-- Relatório 30/11; apresentação 04/12; ~6 h de treino em CPU; sem GPU utilizável (Radeon 780M não usada)
-- Dados: só LapsBM em data/ (CETUC: 1 locutor dev baixado para o teste rápido, se concluído)
-- Números pré-DC (tinybase_08nov, asr_small_3frentes_obsoleto): inválidos, marcados com README
+## Ambientes
+- A pasta do projeto fica num disco compartilhado entre Windows e Linux. A `.venv` da pasta é a do Windows.
+- No Linux, o ambiente fica em `~/.venvs/audio_lab`, com as mesmas versões das bibliotecas principais (README, seção Instalação).
+- `rodar_laps_test.sh` aceita outro Python pela variável `PY`.
 
-## Próxima tarefa autorizada
-M01 enxuto: escrever o problema, dividir LapsBM em dev/test, checar vazamento de frases. Em seguida M03
-(medir o custo do LoRA em 20 passos) antes de qualquer treino.
+## Arquivos que não estão no Git
+- `resultados_asr/` (transcrições fala a fala) e os `.wav` da apresentação estão no `.gitignore`. Os resumos e as figuras estão no Git.
+- Os `.wav` dos slides são recuperados do HTML com `apresentacao/extrair_audios.py`.
+- Em 01/12 essas pastas locais foram apagadas por engano. Os áudios foram recuperados do HTML.
+- As transcrições originais do `laps_test` se perderam. Os números publicados vêm de `docs/resultados/test_v2/`, que está no Git.
+
+## Reexecução do babble 0 dB (02/12)
+O babble a 0 dB foi rodado de novo no Linux (`~/.venvs/audio_lab`), com o mesmo comando do `rodar_laps_test.sh`, para conferir o slide das transcrições vazias. Saída local, fora do Git: `resultados_asr/test/babble_0_reexec_0212/`.
+- **WER:** a diferença para `resumo_babble.csv` vai de +0,08 a +0,99 ponto, dentro dos IC 95%. Os efeitos se mantêm: PM seletivo sem diferença clara; Wiener+PM e U-Net pioram; a mistura melhora (Δ −3,5 [−5,3; −1,5] contra −4,3 [−6,2; −2,5] no original).
+- **Transcrições vazias (de 500):** mistura 5, sem filtro 19, U-Net 28, PM seletivo 24, Wiener+PM 42. No original eram 6, 16, 21, 20 e 51. A ordem que o slide afirma se mantém: a mistura é a que menos devolve texto vazio.
+- **Conclusão:** o Whisper não é determinístico entre execuções e ambientes. A causa provável é o *temperature fallback* do faster-whisper, mas isso não foi verificado. O slide e o relatório mantêm os números da execução original, que é a mesma que gerou os resultados publicados.
+
+## Pendente
+- Atualizar o grafo (`/graphify . --update`). O graphify não está instalado no Linux.

@@ -9,7 +9,7 @@
 # Acompanhar: tail -f resultados_asr/logs/test_*.log
 set -euo pipefail
 cd "$(dirname "$0")"
-PY=".venv/bin/python -u"
+PY="${PY:-.venv/bin/python} -u"   # outro ambiente: PY=~/.venvs/audio_lab/bin/python bash rodar_laps_test.sh
 FRENTES="nenhum pm_seletivo wiener+pm_sel unet mistura"
 COMUM="--papel laps_test --por-locutor 0 --modelo small --threads 16 --frentes $FRENTES --lambdas 0.5"
 mkdir -p resultados_asr/logs resultados_asr/test

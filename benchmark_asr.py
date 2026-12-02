@@ -210,6 +210,8 @@ ROT_GRAF = {"nenhum": "Sem filtro", "unet": "U-Net", "wiener+pm_sel": "Wiener + 
 
 
 def grafico(resumo, saida, modelo, ruido="branco"):
+    import matplotlib
+    matplotlib.use("Agg")  # só grava o PNG; funciona sem Tk
     import matplotlib.pyplot as plt
     cond = list(dict.fromkeys(resumo.condicao))
     rot = ["limpo" if c == "limpo" else f"{c[3:]} dB" for c in cond]

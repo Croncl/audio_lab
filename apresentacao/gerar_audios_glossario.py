@@ -1,7 +1,7 @@
 """
 gerar_audios_glossario.py: áudios curtos para o slide de glossário da apresentação.
 
-    .venv/bin/python apresentacao/gerar_audios_glossario.py
+    python apresentacao/gerar_audios_glossario.py
 
 - ruido_<tipo>.wav: 3 s só de ruído (branco, marrom, babble), mesmo volume (RMS) nos três.
 - fala_snr<N>.wav: a mesma fala do laps_dev (a da figura de espectrogramas) com babble a 20, 10 e 0 dB,

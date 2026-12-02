@@ -1,5 +1,5 @@
 # CONTEXTO MESTRE v2.0: Audio Lab, Ouvir não é entender
-Atualizado em 28/11/2026. Substitui a v1.3. Pode mudar conforme o planejamento.
+Atualizado em 02/12/2026. Substitui a v1.3. Pode mudar conforme o planejamento.
 Código e resultados: https://github.com/Croncl/audio_lab (branch `master`).
 
 ## 1. Projeto
@@ -21,6 +21,7 @@ Problema real, IA efetiva, dados documentados, produto funcional, relatório té
 - **Relatório final: `docs/RELATORIO_FINAL.docx`, editado direto no Word pelo autor** (o `.md` é só a versão de partida; `gerar_docx.py` não sobrescreve sem `--forcar`).
 - Avaliação final no `laps_test` feita em 28/11 (500 falas, aberto uma vez): `docs/resultados/test_v2/` (`juntar_laps_test.py`).
 - Figuras: `docs/figuras/` (`figura_espectrogramas.py`, `figuras_resultados.py`). Demonstração: `demo.py`.
+- Ambientes (02/12): a `.venv` da pasta compartilhada é a do Windows; no Linux, `~/.venvs/audio_lab`, com as mesmas versões. `rodar_laps_test.sh` aceita `PY=...`. Os `.wav` dos slides, fora do Git, são recuperados do HTML com `apresentacao/extrair_audios.py`. Estado resumido em `docs/ESTADO_ATUAL.md`.
 
 ## 4. Resultados que podem ser citados
 **Final, `laps_test` (500 falas, 25 locutores; `docs/resultados/test_v2/resumo_*.csv`), WER %:**
@@ -107,6 +108,7 @@ LoRA com ruído (com controle só em áudio limpo e avaliação no limpo antes/d
 Feita em HTML a partir do modelo do usuário (28/11): `apresentacao/fonte.html` → `apresentacao/gerar_apresentacao.py` → `apresentacao/audio_lab_apresentacao.html` (arquivo único, offline). Só tema claro; cronômetro no canto (T inicia/pausa); notas do apresentador (N); 15 slides.
 Revisão 28/11: capa com fluxo animado (ruído → realce → Whisper → texto); glossário em 2 slides após "O problema" (ruídos e SNR com áudios de `apresentacao/gerar_audios_glossario.py`; técnicas e medidas), tecla G vai e volta do glossário; espectrogramas em painéis separados (`figura_espectrogramas.py --paineis` → `docs/figuras/espectrogramas_babble0_paineis/`), 4 por vez, com botão para EDPs/Wiener; resultado principal com linha de referência "sem filtro". Métodos virou diagrama em leque (5 rotas comparadas em paralelo, não etapas em sequência); slide "Ouça": título "Soar mais limpo não é ser mais entendido" e cartão "Original (sem ruído)". Relatório 4.1: figura `docs/figuras/fluxo_rotas.png` (`figura_fluxo.py`) e equações nativas do Word (OMML) substituem o fluxo em texto; inseridas no .docx em 28/11 como Figura 1 (demais figuras renumeradas 2–6).
 Observação (feita): na fala da figura de espectrogramas, a mistura teve transcrição vazia; no laps_test babble 0 dB, transcrições vazias foram mistura 6, sem filtro 16, U-Net 21, PM seletivo 20, Wiener+PM 51 (de 500; `resultados_asr/test/babble_0/falas_small.csv`). Em 4 execuções da figura, só Wiener+PM variou (77,8% em 3, 277,8% em 1, com repetição "o que é…"). Hipótese não verificada: temperature fallback do faster-whisper, que não é determinístico.
+Conferência (02/12): o `falas_small.csv` original se perdeu. A reexecução do babble 0 dB no Linux deu WER até 1 ponto acima do original, com os mesmos efeitos, e transcrições vazias mistura 5, sem filtro 19, U-Net 28, PM seletivo 24, Wiener+PM 42. A ordem citada no slide se mantém, então o slide continua com os números originais (6/16/21). Detalhes em `docs/ESTADO_ATUAL.md`.
 **O assistente entrega:**
 1. Conteúdo slide a slide.
 2. Um prompt completo, com todas as informações, para gerar a apresentação a partir do modelo.

@@ -76,7 +76,7 @@ rodar_laps_test.sh      avaliação final no laps_test (uma condição por proce
 juntar_laps_test.py     junta as condições em docs/resultados/test_v2/
 figuras_resultados.py, figura_espectrogramas.py, figura_fluxo.py   figuras do relatório e dos slides
 gerar_docx.py           gera docs/RELATORIO_FINAL.docx a partir do .md (pandoc)
-apresentacao/           slides em HTML (fonte.html -> gerar_apresentacao.py)
+apresentacao/           slides em HTML (fonte.html -> gerar_apresentacao.py; extrair_audios.py recupera os .wav)
 docs/                   relatório, protocolo, bibliografia, resultados (CSVs e gráficos) e figuras
 textutil.py             normalização de texto e WER
 run_lab.py, edp_stft_passo_a_passo.ipynb   laboratório inicial de EDPs em espectrogramas
@@ -93,6 +93,14 @@ pip install -r requirements.txt
 ```
 
 O `faster-whisper` baixa os pesos do modelo na primeira execução; depois roda offline. Tudo roda em CPU. Se houver GPU NVIDIA com CUDA, ela é usada automaticamente. GPU AMD não é aproveitada.
+
+**Pasta compartilhada entre Windows e Linux.** Se a pasta do projeto estiver num disco usado pelos dois sistemas, a `.venv` só serve para um deles. Crie o ambiente do outro sistema fora do projeto, por exemplo em `~/.venvs/audio_lab`, e chame o Python dele direto. O `rodar_laps_test.sh` aceita o caminho pela variável `PY`:
+
+```bash
+PY=~/.venvs/audio_lab/bin/python bash rodar_laps_test.sh
+```
+
+Versões dos ambientes atuais, iguais no Windows e no Linux, com Python 3.14: torch 2.14.1 (só CPU), faster-whisper 1.2.1, ctranslate2 4.8.3, numpy 2.5.4, scipy 1.18.1, librosa 1.0.0, pandas 3.1.0, pystoi 0.4.1, Pillow 13.0.0. Com elas a apresentação é remontada idêntica, byte a byte, à versão do Git.
 
 ## Como reproduzir
 
@@ -115,7 +123,14 @@ python benchmark_asr.py --papel laps_dev --por-locutor 0 --modelo small --ruido 
 bash rodar_laps_test.sh
 python juntar_laps_test.py
 python figuras_resultados.py
+
+# 5. Relatório e apresentação
+python gerar_docx.py                              # recusa sobrescrever um .docx existente (--forcar)
+python apresentacao/extrair_audios.py            # recupera os .wav dos slides a partir do HTML do Git
+python apresentacao/gerar_apresentacao.py
 ```
+
+Os `.wav` da apresentação não vão para o Git (`*.wav` está no `.gitignore`), mas ficam embutidos no HTML final. Por isso o `extrair_audios.py` os recupera sem precisar rodar nada de novo. Os do glossário também podem ser regerados com `apresentacao/gerar_audios_glossario.py`.
 
 ### Demonstração
 
