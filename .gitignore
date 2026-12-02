@@ -39,3 +39,7 @@ exploracao_tar.txt
 inspecao_hf.txt
 demo_saida/
 docs/RELATORIO_FINAL.backup_*.docx
+
+# graphify: caminhos locais desta máquina
+graphify-out/.graphify_python
+graphify-out/.graphify_root

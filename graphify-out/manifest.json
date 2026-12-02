@@ -1,0 +1,470 @@
+{
+  "analise_dados.py": {
+    "mtime": 1796078024.917254,
+    "seen": 1796176070.4146912,
+    "ast_hash": "bbcd21eed5aaa098413a498316093949",
+    "semantic_hash": "bbcd21eed5aaa098413a498316093949"
+  },
+  "apresentacao/gerar_apresentacao.py": {
+    "mtime": 1796078024.937254,
+    "seen": 1796176070.4147043,
+    "ast_hash": "80f3c4a7d192c06f0b750f3de7b852a3",
+    "semantic_hash": "80f3c4a7d192c06f0b750f3de7b852a3"
+  },
+  "apresentacao/gerar_audios_glossario.py": {
+    "mtime": 1796078024.937254,
+    "seen": 1796176070.4147096,
+    "ast_hash": "538f742fa1730e0ef6c4dd60a43acfea",
+    "semantic_hash": "538f742fa1730e0ef6c4dd60a43acfea"
+  },
+  "benchmark_asr.py": {
+    "mtime": 1796078024.937254,
+    "seen": 1796176070.4147124,
+    "ast_hash": "4edf8b8175e40773f893a150eb2efe5d",
+    "semantic_hash": "4edf8b8175e40773f893a150eb2efe5d"
+  },
+  "demo.py": {
+    "mtime": 1796078024.937254,
+    "seen": 1796176070.4147158,
+    "ast_hash": "94e1cb5fca72a594c616c2f487db3a4e",
+    "semantic_hash": "94e1cb5fca72a594c616c2f487db3a4e"
+  },
+  "docs/exploracao/benchmark_asr_tinybase.py": {
+    "mtime": 1796078024.941254,
+    "seen": 1796176070.414718,
+    "ast_hash": "1dacfde63a95a52036f443a455968802",
+    "semantic_hash": "1dacfde63a95a52036f443a455968802"
+  },
+  "docs/exploracao/comparar_realce.py": {
+    "mtime": 1796078024.941254,
+    "seen": 1796176070.4147208,
+    "ast_hash": "87f7b9e5faf97cf019138a77e816a307",
+    "semantic_hash": "87f7b9e5faf97cf019138a77e816a307"
+  },
+  "edp_lab.py": {
+    "mtime": 1796078023.6892538,
+    "seen": 1796176070.414723,
+    "ast_hash": "1e2215ff709cc74ff11c74fc8ef92169",
+    "semantic_hash": "1e2215ff709cc74ff11c74fc8ef92169"
+  },
+  "explorar_tar.py": {
+    "mtime": 1792853011.0877802,
+    "seen": 1796176070.4147248,
+    "ast_hash": "84018eba512c88b0a8982cc0cb41d5c6",
+    "semantic_hash": "84018eba512c88b0a8982cc0cb41d5c6"
+  },
+  "figura_espectrogramas.py": {
+    "mtime": 1796078024.977254,
+    "seen": 1796176070.414727,
+    "ast_hash": "dd214f1848fcc87c05743a2d6b578117",
+    "semantic_hash": "dd214f1848fcc87c05743a2d6b578117"
+  },
+  "figura_fluxo.py": {
+    "mtime": 1796078024.977254,
+    "seen": 1796176070.4147294,
+    "ast_hash": "6ba0ee4242205b5ba73306566ab8ccc7",
+    "semantic_hash": "6ba0ee4242205b5ba73306566ab8ccc7"
+  },
+  "figuras_resultados.py": {
+    "mtime": 1796078024.977254,
+    "seen": 1796176070.4147322,
+    "ast_hash": "4bd82f02b812ec55333630fd1e82f84b",
+    "semantic_hash": "4bd82f02b812ec55333630fd1e82f84b"
+  },
+  "gerar_docx.py": {
+    "mtime": 1796142030.9120088,
+    "seen": 1796176070.4147348,
+    "ast_hash": "f3b4e38256f8c89615a8fbf525432366",
+    "semantic_hash": "f3b4e38256f8c89615a8fbf525432366"
+  },
+  "gerar_splits.py": {
+    "mtime": 1796078024.977254,
+    "seen": 1796176070.4147372,
+    "ast_hash": "569e2de5a2703759314940bb115b3980",
+    "semantic_hash": "569e2de5a2703759314940bb115b3980"
+  },
+  "gravar.py": {
+    "mtime": 1792806950.3703268,
+    "seen": 1796176070.41474,
+    "ast_hash": "7d7b88b966f47c17b525a591eaf6b485",
+    "semantic_hash": "7d7b88b966f47c17b525a591eaf6b485"
+  },
+  "inspecionar_hf.py": {
+    "mtime": 1792852341.0247345,
+    "seen": 1796176070.414742,
+    "ast_hash": "d2a32be8a96db14a0bbb635731500038",
+    "semantic_hash": "d2a32be8a96db14a0bbb635731500038"
+  },
+  "juntar_laps_test.py": {
+    "mtime": 1796078024.977254,
+    "seen": 1796176070.4147432,
+    "ast_hash": "e606c45e34376cea3787740d3046814f",
+    "semantic_hash": "e606c45e34376cea3787740d3046814f"
+  },
+  "preparar_dados.py": {
+    "mtime": 1796078023.7452538,
+    "seen": 1796176070.4147456,
+    "ast_hash": "fc863ba792ccc55f191ef33aeae63a6c",
+    "semantic_hash": "fc863ba792ccc55f191ef33aeae63a6c"
+  },
+  "registro.py": {
+    "mtime": 1796078023.7452538,
+    "seen": 1796176070.4147472,
+    "ast_hash": "a8a9b5096194b18e048cf86d583dbb61",
+    "semantic_hash": "a8a9b5096194b18e048cf86d583dbb61"
+  },
+  "registro_experimento.py": {
+    "mtime": 1796078024.977254,
+    "seen": 1796176070.4147491,
+    "ast_hash": "67c497a0db145d2c57b1977ecb6942fa",
+    "semantic_hash": "67c497a0db145d2c57b1977ecb6942fa"
+  },
+  "rodar_laps_test.sh": {
+    "mtime": 1796078024.977254,
+    "seen": 1796176070.4147518,
+    "ast_hash": "2bd4594b894dbecd2419a7e495113cfd",
+    "semantic_hash": "2bd4594b894dbecd2419a7e495113cfd"
+  },
+  "ruido_det.py": {
+    "mtime": 1796078024.977254,
+    "seen": 1796176070.4147542,
+    "ast_hash": "31e6f21cc60fc1e5017ac05aba299f0e",
+    "semantic_hash": "31e6f21cc60fc1e5017ac05aba299f0e"
+  },
+  "run_lab.py": {
+    "mtime": 1796078023.7532537,
+    "seen": 1796176070.4147606,
+    "ast_hash": "e9d14c614da1e1fa898ad9c2281a73e1",
+    "semantic_hash": "e9d14c614da1e1fa898ad9c2281a73e1"
+  },
+  "teste_ruido.py": {
+    "mtime": 1796078024.977254,
+    "seen": 1796176070.414766,
+    "ast_hash": "43a8209bcb8c977f858cd133ae9248bb",
+    "semantic_hash": "43a8209bcb8c977f858cd133ae9248bb"
+  },
+  "textutil.py": {
+    "mtime": 1796078023.7532537,
+    "seen": 1796176070.4147694,
+    "ast_hash": "83b84614cb8c9e8bc1435449223216c7",
+    "semantic_hash": "83b84614cb8c9e8bc1435449223216c7"
+  },
+  "transcrever.py": {
+    "mtime": 1792864513.3999865,
+    "seen": 1796176070.4147723,
+    "ast_hash": "8261ab36ef1fd183bf854a4972523b13",
+    "semantic_hash": "8261ab36ef1fd183bf854a4972523b13"
+  },
+  "treino/avaliar.py": {
+    "mtime": 1796078024.977254,
+    "seen": 1796176070.414775,
+    "ast_hash": "2a975b493b1f1f5f1824188d2ed02d8b",
+    "semantic_hash": "2a975b493b1f1f5f1824188d2ed02d8b"
+  },
+  "treino/dados.py": {
+    "mtime": 1796078023.7532537,
+    "seen": 1796176070.414777,
+    "ast_hash": "02d85f22d743007853d238320cf3f592",
+    "semantic_hash": "02d85f22d743007853d238320cf3f592"
+  },
+  "treino/diagnostico.py": {
+    "mtime": 1796078023.7532537,
+    "seen": 1796176070.4147801,
+    "ast_hash": "41d75dbb27e9500fc90e93b408956bd6",
+    "semantic_hash": "41d75dbb27e9500fc90e93b408956bd6"
+  },
+  "treino/modelo.py": {
+    "mtime": 1796078023.7532537,
+    "seen": 1796176070.4147823,
+    "ast_hash": "8ed8dda6ab0dc9641a13a84dab57f1ac",
+    "semantic_hash": "8ed8dda6ab0dc9641a13a84dab57f1ac"
+  },
+  "treino/treinar.py": {
+    "mtime": 1796078023.7532537,
+    "seen": 1796176070.414785,
+    "ast_hash": "24f9bb3f29abcf11f3068c4e9b33276a",
+    "semantic_hash": "24f9bb3f29abcf11f3068c4e9b33276a"
+  },
+  "vigia_laps_test.sh": {
+    "mtime": 1796078024.977254,
+    "seen": 1796176070.414788,
+    "ast_hash": "f0ff4d3643c847baa15e1926af2a9b08",
+    "semantic_hash": "f0ff4d3643c847baa15e1926af2a9b08"
+  },
+  "README.md": {
+    "mtime": 1796145936.4199045,
+    "seen": 1796176070.4147909,
+    "ast_hash": "b51b66c9b8d6327a4dc946e966f45bd5",
+    "semantic_hash": "b51b66c9b8d6327a4dc946e966f45bd5"
+  },
+  "apresentacao/audio_lab_apresentacao.html": {
+    "mtime": 1796142198.8360043,
+    "seen": 1796176070.414793,
+    "ast_hash": "8578f5dbf17257044f6d3950417605d5",
+    "semantic_hash": "8578f5dbf17257044f6d3950417605d5"
+  },
+  "apresentacao/fonte.html": {
+    "mtime": 1796142198.8240042,
+    "seen": 1796176070.414795,
+    "ast_hash": "68ef9e5ee048567e9919dad9991fd454",
+    "semantic_hash": "68ef9e5ee048567e9919dad9991fd454"
+  },
+  "docs/BIBLIOGRAFIA_E_MATRIZ.md": {
+    "mtime": 1796078024.941254,
+    "seen": 1796176070.4147975,
+    "ast_hash": "a1d69cf18a851ebbf3c45234c0b5b6cc",
+    "semantic_hash": "a1d69cf18a851ebbf3c45234c0b5b6cc"
+  },
+  "docs/ESTADO_ATUAL.md": {
+    "mtime": 1796078024.941254,
+    "seen": 1796176070.4148002,
+    "ast_hash": "a29c17f981362cfcea277b4871694102",
+    "semantic_hash": "a29c17f981362cfcea277b4871694102"
+  },
+  "docs/PROBLEMA.md": {
+    "mtime": 1796078024.941254,
+    "seen": 1796176070.4148023,
+    "ast_hash": "645ce024ad0e9aabebfb231118a89507",
+    "semantic_hash": "645ce024ad0e9aabebfb231118a89507"
+  },
+  "docs/PROTOCOLO_EXPERIMENTAL.md": {
+    "mtime": 1796078024.941254,
+    "seen": 1796176070.414805,
+    "ast_hash": "f52337b43b77cd98141c82a616dddffe",
+    "semantic_hash": "f52337b43b77cd98141c82a616dddffe"
+  },
+  "docs/RELATORIO.md": {
+    "mtime": 1796078023.6892538,
+    "seen": 1796176070.4148078,
+    "ast_hash": "7cf384062c768b5f35a2e702ce67e2df",
+    "semantic_hash": "7cf384062c768b5f35a2e702ce67e2df"
+  },
+  "docs/RELATORIO_FINAL.md": {
+    "mtime": 1796145796.3359082,
+    "seen": 1796176070.4148097,
+    "ast_hash": "4d22e20f1486a7ec4c54ab24f53da43f",
+    "semantic_hash": "4d22e20f1486a7ec4c54ab24f53da43f"
+  },
+  "docs/REQUISITOS_ENUNCIADO.md": {
+    "mtime": 1796078024.941254,
+    "seen": 1796176070.4148126,
+    "ast_hash": "d47a593685798c2cdf29f31d42003c24",
+    "semantic_hash": "d47a593685798c2cdf29f31d42003c24"
+  },
+  "docs/contexto/CONTEXTO_MESTRE_v2.md": {
+    "mtime": 1796078024.941254,
+    "seen": 1796176070.414815,
+    "ast_hash": "4d5b3344ebba9993c8421cde6891611a",
+    "semantic_hash": "4d5b3344ebba9993c8421cde6891611a"
+  },
+  "docs/contexto/canvas_audio_lab_atualizado.txt": {
+    "mtime": 1796078024.941254,
+    "seen": 1796176070.4148195,
+    "ast_hash": "11f658944acc1d3dbd36c500c2aab1dc",
+    "semantic_hash": "11f658944acc1d3dbd36c500c2aab1dc"
+  },
+  "docs/resultados/asr_small_3frentes_obsoleto/README.md": {
+    "mtime": 1796078024.957254,
+    "seen": 1796176070.414822,
+    "ast_hash": "c0e2b2226141ac6233e02aad66e2b9d5",
+    "semantic_hash": "c0e2b2226141ac6233e02aad66e2b9d5"
+  },
+  "docs/resultados/m00_reproducao.md": {
+    "mtime": 1796078024.9652538,
+    "seen": 1796176070.4148247,
+    "ast_hash": "d87f2f746a7748cece5b6a56508041cb",
+    "semantic_hash": "d87f2f746a7748cece5b6a56508041cb"
+  },
+  "docs/resultados/tinybase_08nov/README.md": {
+    "mtime": 1796078024.9652538,
+    "seen": 1796176070.4148264,
+    "ast_hash": "6de07ff4a10752fe83a325d905ba17c4",
+    "semantic_hash": "6de07ff4a10752fe83a325d905ba17c4"
+  },
+  "exploracao_tar.txt": {
+    "mtime": 1796078023.7412539,
+    "seen": 1796176070.4148288,
+    "ast_hash": "2595f57e7e886fd08015bf7cc2a693e0",
+    "semantic_hash": "2595f57e7e886fd08015bf7cc2a693e0"
+  },
+  "graphify-out/converted/RELATORIO_FINAL_042f4d01.md": {
+    "mtime": 1796175667.6242933,
+    "seen": 1796176070.4148307,
+    "ast_hash": "1e39613cadb51cbf7c82bc9e476a556e",
+    "semantic_hash": "1e39613cadb51cbf7c82bc9e476a556e"
+  },
+  "inspecao_hf.txt": {
+    "mtime": 1796078023.7412539,
+    "seen": 1796176070.4148328,
+    "ast_hash": "3b34fc2f29c22d070b4a01d0e9a2baf2",
+    "semantic_hash": "3b34fc2f29c22d070b4a01d0e9a2baf2"
+  },
+  "requirements.txt": {
+    "mtime": 1796078023.7452538,
+    "seen": 1796176070.4148352,
+    "ast_hash": "eec1aae2a5e4e0886d91c6675611ba8c",
+    "semantic_hash": "eec1aae2a5e4e0886d91c6675611ba8c"
+  },
+  "docs/figuras/espectrogramas_babble0.png": {
+    "mtime": 1796078024.9452538,
+    "seen": 1796176070.4148383,
+    "ast_hash": "275991efab1d5b99940636b6614ecb2c",
+    "semantic_hash": "275991efab1d5b99940636b6614ecb2c"
+  },
+  "docs/figuras/espectrogramas_babble0_paineis/calor.png": {
+    "mtime": 1796078024.9452538,
+    "seen": 1796176070.414841,
+    "ast_hash": "5134a9637701b56be6a90ab4bffe5701",
+    "semantic_hash": "5134a9637701b56be6a90ab4bffe5701"
+  },
+  "docs/figuras/espectrogramas_babble0_paineis/escala.png": {
+    "mtime": 1796078024.9452538,
+    "seen": 1796176070.414843,
+    "ast_hash": "958fb18fe6f1cea903970120adfd04c4",
+    "semantic_hash": "958fb18fe6f1cea903970120adfd04c4"
+  },
+  "docs/figuras/espectrogramas_babble0_paineis/limpo.png": {
+    "mtime": 1796078024.9452538,
+    "seen": 1796176070.414846,
+    "ast_hash": "e3aef6827bda0a25efce3a3f0aaa414c",
+    "semantic_hash": "e3aef6827bda0a25efce3a3f0aaa414c"
+  },
+  "docs/figuras/espectrogramas_babble0_paineis/mistura_0.5.png": {
+    "mtime": 1796078024.9452538,
+    "seen": 1796176070.4148479,
+    "ast_hash": "9e94949af78b67855c98ff0053419e71",
+    "semantic_hash": "9e94949af78b67855c98ff0053419e71"
+  },
+  "docs/figuras/espectrogramas_babble0_paineis/pm_seletivo.png": {
+    "mtime": 1796078024.9452538,
+    "seen": 1796176070.4148505,
+    "ast_hash": "a8b30c92a55daead8160ee6922ea14ee",
+    "semantic_hash": "a8b30c92a55daead8160ee6922ea14ee"
+  },
+  "docs/figuras/espectrogramas_babble0_paineis/ruidoso.png": {
+    "mtime": 1796078024.9452538,
+    "seen": 1796176070.4148529,
+    "ast_hash": "5ace0f2add33af2055d2428236f943c9",
+    "semantic_hash": "5ace0f2add33af2055d2428236f943c9"
+  },
+  "docs/figuras/espectrogramas_babble0_paineis/unet.png": {
+    "mtime": 1796078024.9492538,
+    "seen": 1796176070.4148555,
+    "ast_hash": "3e2c9269bc3f35c5b35c574f37216ed1",
+    "semantic_hash": "3e2c9269bc3f35c5b35c574f37216ed1"
+  },
+  "docs/figuras/espectrogramas_babble0_paineis/wiener_pm_sel.png": {
+    "mtime": 1796078024.9492538,
+    "seen": 1796176070.4148574,
+    "ast_hash": "482b47d4890f271d0d90d53efc082136",
+    "semantic_hash": "482b47d4890f271d0d90d53efc082136"
+  },
+  "docs/figuras/espectrogramas_branco5.png": {
+    "mtime": 1796078024.953254,
+    "seen": 1796176070.41486,
+    "ast_hash": "1afd9d781a394dbd30906dd0f6976f3c",
+    "semantic_hash": "1afd9d781a394dbd30906dd0f6976f3c"
+  },
+  "docs/figuras/fluxo_rotas.png": {
+    "mtime": 1796078024.953254,
+    "seen": 1796176070.4148626,
+    "ast_hash": "5f1b3fca13cbed4451fde8e5c419738a",
+    "semantic_hash": "5f1b3fca13cbed4451fde8e5c419738a"
+  },
+  "docs/figuras/por_fala.png": {
+    "mtime": 1796078024.953254,
+    "seen": 1796176070.4148648,
+    "ast_hash": "5f0b69938cb9a9c712377eeead7890b7",
+    "semantic_hash": "5f0b69938cb9a9c712377eeead7890b7"
+  },
+  "docs/figuras/qualidade_vs_wer.png": {
+    "mtime": 1796078024.957254,
+    "seen": 1796176070.4148672,
+    "ast_hash": "6af077ec5b469fc4f86eaf94a78b2808",
+    "semantic_hash": "6af077ec5b469fc4f86eaf94a78b2808"
+  },
+  "docs/figuras/sdi_babble0.png": {
+    "mtime": 1796078024.957254,
+    "seen": 1796176070.4148695,
+    "ast_hash": "bed4ecaec054aca6628342125eb6b2be",
+    "semantic_hash": "bed4ecaec054aca6628342125eb6b2be"
+  },
+  "docs/resultados/asr_small_3frentes_obsoleto/wer_small.png": {
+    "mtime": 1796078024.957254,
+    "seen": 1796176070.4148724,
+    "ast_hash": "10f9a4f6264331bce5be7f52d51a89d6",
+    "semantic_hash": "10f9a4f6264331bce5be7f52d51a89d6"
+  },
+  "docs/resultados/asr_small_3frentes_obsoleto/wer_tiny.png": {
+    "mtime": 1796078024.957254,
+    "seen": 1796176070.414874,
+    "ast_hash": "59449d4b290af0705470bf40cf5f224b",
+    "semantic_hash": "59449d4b290af0705470bf40cf5f224b"
+  },
+  "docs/resultados/dados/dc_por_locutor.png": {
+    "mtime": 1796078024.957254,
+    "seen": 1796176070.4148767,
+    "ast_hash": "f5a659f19dc2b02ddb5422d49d7d17d0",
+    "semantic_hash": "f5a659f19dc2b02ddb5422d49d7d17d0"
+  },
+  "docs/resultados/dados/espectro_ruidos.png": {
+    "mtime": 1796078024.957254,
+    "seen": 1796176070.4148796,
+    "ast_hash": "85bb1b94c25ef05fc6508941aece2c51",
+    "semantic_hash": "85bb1b94c25ef05fc6508941aece2c51"
+  },
+  "docs/resultados/dados/espectrogramas_mistura.png": {
+    "mtime": 1796078024.961254,
+    "seen": 1796176070.4148815,
+    "ast_hash": "96b130fbd838cc1426cbb622996d3b16",
+    "semantic_hash": "96b130fbd838cc1426cbb622996d3b16"
+  },
+  "docs/resultados/dados/hist_duracao.png": {
+    "mtime": 1796078024.961254,
+    "seen": 1796176070.4148843,
+    "ast_hash": "e4ec040f0921c149e156f26909d4ec4a",
+    "semantic_hash": "e4ec040f0921c149e156f26909d4ec4a"
+  },
+  "docs/resultados/dev_lambda/wer_babble.png": {
+    "mtime": 1796078024.961254,
+    "seen": 1796176070.4148874,
+    "ast_hash": "63bd6ebe8b651dff0134d9b9be8fab6f",
+    "semantic_hash": "63bd6ebe8b651dff0134d9b9be8fab6f"
+  },
+  "docs/resultados/dev_lambda/wer_branco.png": {
+    "mtime": 1796078024.9652538,
+    "seen": 1796176070.4148896,
+    "ast_hash": "b0db7467f09a01b403f9ee381104bc0f",
+    "semantic_hash": "b0db7467f09a01b403f9ee381104bc0f"
+  },
+  "docs/resultados/test_v2/qualidade_comparacao.png": {
+    "mtime": 1796078024.9652538,
+    "seen": 1796176070.4148922,
+    "ast_hash": "a68f301f666a4078a9e4e80eb54d29d2",
+    "semantic_hash": "a68f301f666a4078a9e4e80eb54d29d2"
+  },
+  "docs/resultados/test_v2/wer_babble.png": {
+    "mtime": 1796078024.9652538,
+    "seen": 1796176070.4148946,
+    "ast_hash": "47b7b5b2d8d5fcfe28f4229db7f2a598",
+    "semantic_hash": "47b7b5b2d8d5fcfe28f4229db7f2a598"
+  },
+  "docs/resultados/test_v2/wer_branco.png": {
+    "mtime": 1796078024.9652538,
+    "seen": 1796176070.4148974,
+    "ast_hash": "ef3ec3e8fdbc41b37a2a1b8a34d813db",
+    "semantic_hash": "ef3ec3e8fdbc41b37a2a1b8a34d813db"
+  },
+  "docs/resultados/test_v2/wer_marrom.png": {
+    "mtime": 1796078024.9652538,
+    "seen": 1796176070.4149003,
+    "ast_hash": "5d07ad5752451962050e2820a8c123f5",
+    "semantic_hash": "5d07ad5752451962050e2820a8c123f5"
+  },
+  "docs/resultados/unet/comparacao.png": {
+    "mtime": 1793133778.7042418,
+    "seen": 1796176070.4149027,
+    "ast_hash": "dd72da01aca3634a8d25aad92de4b754",
+    "semantic_hash": "dd72da01aca3634a8d25aad92de4b754"
+  }
+}
