@@ -1,0 +1,1074 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>U-Net · estudo (Audio Lab)</title>
+<style>
+:root{color-scheme:dark;
+--font-main:'Sora','Inter',ui-sans-serif,system-ui,sans-serif;--font-mono:'JetBrains Mono','Fira Code',ui-monospace,SFMono-Regular,Consolas,monospace;
+--bg:#080d14;--card:rgba(13,21,32,.82);--card2:#111c2b;--ink:#e6edf8;--mut:#8ba4c4;--bd:#1e3050;
+--blue:#58a6ff;--cy:#39d9c8;--am:#f0a732;--pu:#bc8cff;--gr:#3fd966;--ro:#f78166;
+--mark:rgba(240,167,50,.38);--sh:0 8px 24px rgba(0,0,0,.4);--code-bg:rgba(8,16,28,.85);--code-ink:#cfe0ff;--navbg:rgba(8,13,20,.9);
+--blue-soft:rgba(88,166,255,.14);--green-soft:rgba(63,217,100,.13);--amber-soft:rgba(240,167,50,.14);--red-soft:rgba(247,129,102,.14);--purple-soft:rgba(188,140,255,.15);
+--grid:rgba(88,166,255,.05);
+--m0:#a3a29e;--m3:#f47230;--m4:#4f9bff}
+[data-theme="light"]{color-scheme:light;
+--bg:#eef3fb;--card:rgba(255,255,255,.85);--card2:#e4ecf8;--ink:#0d1a2e;--mut:#2d4a6e;--bd:#b8cce4;
+--blue:#1a6fce;--cy:#0e8f82;--am:#c47a10;--pu:#7038b8;--gr:#0a8a3a;--ro:#c94f36;
+--mark:rgba(196,122,16,.3);--sh:0 8px 24px rgba(0,0,0,.1);--code-bg:rgba(210,224,242,.7);--code-ink:#0d1a2e;--navbg:rgba(238,243,251,.92);
+--blue-soft:rgba(26,111,206,.10);--green-soft:rgba(10,138,58,.10);--amber-soft:rgba(196,122,16,.12);--red-soft:rgba(201,79,54,.10);--purple-soft:rgba(112,56,184,.10);
+--grid:rgba(26,111,206,.05);
+--m3:#c9531a;--m4:#1a6fce}
+*{box-sizing:border-box;margin:0}[hidden]{display:none!important}
+html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font-family:Calibri,"Segoe UI",system-ui,Roboto,sans-serif}
+html{font-size:clamp(15px,.5vw + 11px,22px)}
+.s{position:absolute;inset:0;padding:3rem max(4vw,1rem) 5rem;opacity:0;visibility:hidden;transform:translateX(40px);transition:opacity .45s,transform .45s,visibility .45s;overflow-y:auto}
+.s.on{opacity:1;visibility:visible;transform:none}.s.past{transform:translateX(-40px)}
+.in{max-width:68rem;margin:auto;min-height:100%;display:flex;flex-direction:column;justify-content:center;gap:1rem}
+.eb{font-size:.78rem;font-weight:700;letter-spacing:.2em;color:var(--cy);text-transform:uppercase}
+h1,h2{font-weight:800;line-height:1.12}h1{font-size:clamp(2rem,5vw,3.4rem)}h2{font-size:clamp(1.4rem,3vw,2.1rem)}
+.mk{background:linear-gradient(transparent 58%,var(--mark) 58%);padding:0 .15em}
+.lead{color:var(--mut);font-size:1.05rem;max-width:58rem}
+.g{display:grid;gap:.9rem}.g2{grid-template-columns:repeat(auto-fit,minmax(min(19rem,100%),1fr))}.g3{grid-template-columns:repeat(auto-fit,minmax(min(14rem,100%),1fr))}.g4{grid-template-columns:repeat(auto-fit,minmax(min(11rem,100%),1fr))}
+.c{background:var(--card);border:1px solid var(--bd);border-radius:1rem;padding:1rem 1.1rem;box-shadow:var(--sh)}
+.c h3{font-size:1.08rem;margin:0 0 .35rem}.c p,.c li{color:var(--mut);font-size:.93rem;line-height:1.45}.c ul,.c ol{padding-left:1.15rem}.c b,.c strong{color:var(--ink)}
+.c.hl{border-color:var(--am)}.c.ok{border-color:var(--gr)}.c.bad{border-color:var(--ro)}
+code,.mono{font-family:ui-monospace,Consolas,monospace;font-size:.88em;background:var(--code-bg);border:1px solid var(--bd);border-radius:.35rem;padding:.05em .35em;color:var(--code-ink)}
+pre{font-family:ui-monospace,Consolas,monospace;font-size:.8rem;background:var(--code-bg);border:1px solid var(--bd);border-radius:.6rem;padding:.8rem;overflow-x:auto;color:var(--code-ink);line-height:1.45}
+.src{font-size:.75rem;color:var(--mut)}
+.tag{display:inline-block;font-size:.7rem;font-weight:700;letter-spacing:.08em;padding:.1rem .45rem;border-radius:.3rem;margin-right:.3rem;vertical-align:middle}
+.t-f{color:var(--gr)}.t-h{color:var(--am)}
+.btn{border:1px solid var(--bd);border-radius:2rem;padding:.5rem 1rem;background:var(--card2);color:var(--ink);font:inherit;font-weight:700;cursor:pointer;min-height:40px}
+.btn[aria-pressed="true"]{background:var(--blue);color:#081022;border-color:var(--blue)}
+.sc{display:flex;gap:.5rem;flex-wrap:wrap}
+button:focus-visible{outline:3px solid var(--cy);outline-offset:3px}
+.rv{opacity:0}.s.on .rv{animation:up .55s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--i,0)*.08s + .1s)}
+@keyframes up{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.s,.rv,.s.on .rv{transition:none;animation:none;opacity:1}}
+/* navegação */
+nav.bar{position:fixed;left:0;right:0;bottom:0;display:flex;align-items:center;gap:.6rem;padding:.6rem 1rem calc(.6rem + env(safe-area-inset-bottom,0px));background:var(--navbg);border-top:1px solid var(--bd);z-index:5}
+nav.bar .pg{flex:1;height:4px;background:var(--bd);border-radius:2px;overflow:hidden}nav.bar .pg b{display:block;height:100%;background:var(--cy);width:0;transition:width .4s}
+nav.bar span{font-size:.8rem;color:var(--mut);min-width:4.5rem;text-align:center}
+/* fluxo */
+.flow{display:flex;flex-wrap:wrap;align-items:stretch;gap:.4rem}
+.flow .st{flex:1 1 8rem;background:var(--card);border:1px solid var(--bd);border-radius:.8rem;padding:.6rem .7rem;font-size:.85rem;color:var(--mut);cursor:pointer;text-align:left;font-family:inherit}
+.flow .st b{display:block;color:var(--ink);font-size:.95rem;margin-bottom:.15rem}
+.flow .st.u{border:2px solid var(--m3)}.flow .st.sel{background:var(--card2);border-color:var(--cy)}
+.flow .ar{align-self:center;color:var(--mut)}
+.cap{min-height:3rem;color:var(--ink);background:var(--card2);border-left:4px solid var(--cy);padding:.6rem .9rem;border-radius:.4rem;font-size:.95rem}
+/* canvas */
+.cv{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.6rem}
+@media(max-width:820px){.cv{grid-template-columns:1fr 1fr}}
+.cv figure{margin:0}.cv canvas{width:100%;aspect-ratio:3/2;border-radius:.5rem;border:1px solid var(--bd);image-rendering:pixelated;background:#000}
+.cv figcaption{font-size:.82rem;color:var(--mut);margin-top:.25rem}.cv figcaption b{color:var(--ink)}
+/* U */
+.uwrap{overflow-x:auto}.uwrap svg{width:100%;min-width:640px;height:auto;display:block}
+svg .nd{cursor:pointer}svg .nd rect{transition:stroke .2s,fill .2s}svg .nd:hover rect,svg .nd.sel rect{stroke:var(--cy);stroke-width:3}
+svg text{font-family:Calibri,"Segoe UI",system-ui,sans-serif}
+table{border-collapse:collapse;width:100%;font-size:.88rem}th,td{border-bottom:1px solid var(--bd);padding:.35rem .5rem;text-align:left}th{color:var(--mut);font-weight:600}td.n{text-align:right;font-variant-numeric:tabular-nums}
+.bigq{font-size:1.25rem;line-height:1.5;color:var(--ink);border-left:5px solid var(--am);padding:.4rem 1rem;background:var(--card)}
+/* animações */
+.flow .st.sel{animation:pulse 1.2s ease-in-out infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(79,209,232,.5)}50%{box-shadow:0 0 0 6px rgba(79,209,232,0)}}
+svg .skip{stroke-dasharray:6 5;animation:dash 1.2s linear infinite}
+@keyframes dash{to{stroke-dashoffset:-22}}
+svg .skip.on{stroke:#fff;stroke-width:4}
+svg .nd.run rect{stroke:var(--am);stroke-width:4}
+.mini{border-collapse:separate;border-spacing:2px;width:auto;margin:.3rem auto}
+.mini td{width:2.1rem;height:1.6rem;border:1px solid var(--bd);border-radius:3px;text-align:center;font-size:.72rem;padding:0;font-variant-numeric:tabular-nums;transition:background .25s,outline-color .25s;outline:2px solid transparent}
+.mini td.win{outline-color:var(--am)}
+.mini td.new{animation:pop .4s ease-out}
+@keyframes pop{from{transform:scale(1.5);background:var(--am)}to{transform:none}}
+.pl{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap}
+.c.act{border-color:var(--am);box-shadow:0 0 0 3px rgba(255,209,102,.35),var(--sh);transform:translateY(-4px);transition:transform .3s,box-shadow .3s,border-color .3s}
+.cnt{font-size:.85rem;color:var(--am);font-variant-numeric:tabular-nums}
+@media (prefers-reduced-motion:reduce){.flow .st.sel,svg .skip,.mini td.new{animation:none}}
+
+/* ===== ESTILO DO GUIA (fundo, grade, vidro, caixas) ===== */
+html{background:var(--bg)}
+body{background:transparent;font-family:var(--font-main);transition:background .4s,color .35s}
+body::before{content:'';position:fixed;inset:0;z-index:-2;pointer-events:none;background:radial-gradient(1200px 800px at 10% 5%,rgba(88,166,255,.14),transparent 60%),radial-gradient(1000px 700px at 90% 90%,rgba(57,217,200,.12),transparent 60%),radial-gradient(700px 500px at 65% 12%,rgba(240,167,50,.07),transparent 60%)}
+body::after{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:44px 44px;-webkit-mask-image:radial-gradient(circle at 50% 40%,black 0%,transparent 75%);mask-image:radial-gradient(circle at 50% 40%,black 0%,transparent 75%)}
+.eb{font-family:var(--font-mono);letter-spacing:.15em}
+h1,h2{letter-spacing:-.02em;background:linear-gradient(135deg,var(--ink) 10%,var(--blue) 55%,var(--cy) 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;padding-bottom:.08em}
+.mk{-webkit-text-fill-color:var(--ink);color:var(--ink)}
+.c{backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-radius:14px;transition:transform .2s,border-color .25s}
+.c:hover{border-color:var(--blue)}
+.c.hl:hover{border-color:var(--am)}.c.ok:hover{border-color:var(--gr)}.c.bad:hover{border-color:var(--ro)}
+.c h3{color:var(--blue)}
+code,.mono{font-family:var(--font-mono);background:var(--blue-soft);color:var(--cy);border-color:var(--bd)}
+pre{font-family:var(--font-mono);color:var(--ink);border-left:4px solid var(--pu)}
+.t-f{background:color-mix(in srgb,var(--gr) 16%,transparent)}.t-h{background:color-mix(in srgb,var(--am) 18%,transparent)}
+.btn{font-family:var(--font-main);background:rgba(88,166,255,.08);color:var(--mut);transition:filter .2s,box-shadow .2s,border-color .2s}
+.btn:hover{border-color:var(--blue);color:var(--blue)}
+.btn[aria-pressed="true"]{background:linear-gradient(135deg,var(--blue),var(--cy));color:#fff;border-color:transparent}
+.btn[aria-pressed="true"]:hover{color:#fff;box-shadow:0 0 14px rgba(88,166,255,.4)}
+th{font-family:var(--font-mono);font-size:.7rem;text-transform:uppercase;letter-spacing:.07em;color:var(--cy)}
+nav.bar{backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+nav.bar .pg b{background:linear-gradient(90deg,var(--blue),var(--cy))}
+.bigq{border-left-color:var(--am);background:linear-gradient(90deg,var(--amber-soft),transparent);border-radius:0 12px 12px 0}
+.flow .st{background:var(--card);border-radius:12px}
+.cap{background:linear-gradient(90deg,var(--blue-soft),transparent);border-left-color:var(--cy)}
+.hero-eq{font-family:var(--font-mono)}
+
+/* caixas conceituais do guia */
+.box{border-left:4px solid var(--bd);border-radius:0 12px 12px 0;padding:.8rem 1.1rem;background:var(--card);color:var(--mut);font-size:.93rem;line-height:1.5;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.box>b:first-child{display:block;font-family:var(--font-mono);font-size:.66rem;text-transform:uppercase;letter-spacing:.1em;font-weight:700;margin-bottom:.3rem}
+.box p{margin:.3rem 0;color:var(--mut)}.box b{color:var(--ink)}.box ul,.box ol{padding-left:1.2rem}.box li{color:var(--mut);margin:.15rem 0}
+.box.one{border-left-color:var(--blue);background:linear-gradient(90deg,var(--blue-soft),transparent)}.box.one>b:first-child{color:var(--blue)}
+.box.ana{border-left-color:var(--am);background:linear-gradient(90deg,var(--amber-soft),transparent)}.box.ana>b:first-child{color:var(--am)}
+.box.ex{border-left-color:var(--pu);background:linear-gradient(90deg,var(--purple-soft),transparent)}.box.ex>b:first-child{color:var(--pu)}
+.box.warn{border-left-color:var(--ro);background:linear-gradient(90deg,var(--red-soft),transparent)}.box.warn>b:first-child{color:var(--ro)}
+.box.tip{border-left-color:var(--gr);background:linear-gradient(90deg,var(--green-soft),transparent)}.box.tip>b:first-child{color:var(--gr)}
+.eq{font-family:var(--font-mono);text-align:center;background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:.7rem 1rem;color:var(--ink);font-size:1.02rem;overflow-x:auto}
+.eq small{display:block;color:var(--mut);font-size:.75rem;margin-top:.25rem;font-family:var(--font-main)}
+.pipe{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.pipe .st{border:2px solid var(--c,var(--blue));background:color-mix(in srgb,var(--c,var(--blue)) 16%,transparent);border-radius:10px;padding:6px 10px;font-weight:600;line-height:1.3;font-size:.82rem;color:var(--ink);text-align:center}
+.pipe .ar{color:var(--am);font-size:1.4em;font-weight:700}
+.pipe .st:nth-child(1){--c:var(--blue)}.pipe .st:nth-child(3){--c:var(--pu)}.pipe .st:nth-child(5){--c:var(--am)}.pipe .st:nth-child(7){--c:var(--gr)}.pipe .st:nth-child(9){--c:var(--cy)}.pipe .st:nth-child(11){--c:var(--ro)}
+.stepper{display:flex;gap:6px;flex-wrap:wrap}.stepper span{padding:3px 10px;border-radius:999px;border:1px solid var(--bd);font-size:.76rem;color:var(--mut)}.stepper span.on{background:linear-gradient(135deg,var(--blue),var(--cy));color:#fff;border-color:transparent}
+
+/* índice e tema */
+.idx{position:fixed;right:.8rem;bottom:4rem;z-index:8;width:min(22rem,92vw);max-height:68vh;overflow:auto;background:var(--card2);border:1px solid var(--bd);border-radius:14px;box-shadow:var(--sh);padding:.4rem}
+.idx button{display:block;width:100%;text-align:left;background:none;border:0;color:var(--mut);font:inherit;font-size:.85rem;padding:.4rem .6rem;border-radius:8px;cursor:pointer}
+.idx button:hover,.idx button:focus-visible{background:var(--blue-soft);color:var(--ink)}
+.idx button b{color:var(--cy);font-family:var(--font-mono);display:inline-block;min-width:2rem}
+
+/* widgets novos */
+.sg{display:grid;grid-template-columns:repeat(14,1fr);gap:3px;max-width:36rem;margin:.2rem auto;width:100%}
+.sg i{aspect-ratio:1;border-radius:4px;background:color-mix(in srgb,var(--bd) 55%,transparent);display:flex;align-items:center;justify-content:center;font-style:normal;font-size:.6rem;color:var(--ink);transition:background .35s,box-shadow .35s;font-variant-numeric:tabular-nums}
+.sg i.edge{box-shadow:inset 0 0 0 2px var(--am)}
+.chip{display:inline-block;border:1px solid var(--bd);background:var(--card2);border-radius:999px;padding:.2rem .8rem;font-size:.82rem;color:var(--ink)}
+.bars{display:grid;gap:.45rem}.bars .rw{display:grid;grid-template-columns:7.5rem 1fr 7rem;gap:.6rem;align-items:center;font-size:.82rem;color:var(--mut);padding:.15rem .3rem;border-radius:8px;border:1px solid transparent;transition:border-color .3s,background .3s}
+.bars .rw.on{border-color:var(--am);background:var(--amber-soft);color:var(--ink)}
+.bars .bb{height:14px;border-radius:7px;background:linear-gradient(90deg,var(--blue),var(--cy));transition:width .7s;min-width:3px}
+.bars .nn{text-align:right;font-variant-numeric:tabular-nums;font-family:var(--font-mono);font-size:.78rem}
+.rng{display:flex;gap:.6rem;align-items:center;flex-wrap:wrap;font-size:.88rem;color:var(--mut)}.rng input[type=range]{accent-color:var(--cy);width:12rem}.rng b{color:var(--ink);font-variant-numeric:tabular-nums}
+.qz .qo{display:block;width:100%;text-align:left;margin:.3rem 0;border:1px solid var(--bd);border-radius:10px;background:rgba(88,166,255,.06);color:var(--mut);font:inherit;font-size:.9rem;padding:.55rem .8rem;cursor:pointer}
+.qz .qo:hover{border-color:var(--blue);color:var(--ink)}
+.qz.done .qo{cursor:default}.qz .qo.ok{background:var(--green-soft);border-color:var(--gr);color:var(--ink)}.qz .qo.no{background:var(--red-soft);border-color:var(--ro);color:var(--ink)}
+.qz .fb{display:none;margin-top:.4rem;padding:.5rem .8rem;border-left:4px solid var(--am);background:var(--amber-soft);border-radius:0 8px 8px 0;font-size:.88rem;color:var(--mut)}.qz.done .fb{display:block}
+.rdh{cursor:pointer}
+.mini.big td{width:2.6rem;height:2rem;font-size:.8rem}
+.sm{font-size:.82rem}
+.mini td.src2{outline-color:var(--blue)}
+@media (max-width:640px){.bars .rw{grid-template-columns:5rem 1fr 5.5rem}.sg i{font-size:.45rem}}
+
+/* texto justificado dentro das caixas */
+.c p,.c li,.box p,.box li,.cap,.bigq,.qz .fb{text-align:justify;text-justify:inter-word;-webkit-hyphens:auto;hyphens:auto;overflow-wrap:break-word}
+.c .src,.c .cnt,.c .sm.nj,.pipe .st,.flow .st{text-align:left;-webkit-hyphens:manual;hyphens:manual}
+.c pre{text-align:left}
+</style>
+</head>
+<body>
+
+<!-- 1 -->
+<section class="s" aria-label="Capa"><div class="in">
+<p class="eb rv">Material de estudo · Audio Lab</p>
+<h1 class="rv" style="--i:1">U-Net: a rede que <span class="mk">aprende a máscara</span></h1>
+<p class="lead rv" style="--i:2">O que ela é, como foi montada e treinada neste projeto, e por que limpa o som mas atrapalha o Whisper. Cada número vem do código (<code>treino/</code>) ou dos resultados do repositório.</p>
+<div class="g g3 rv" style="--i:3">
+<div class="c"><h3>Em uma frase</h3><p>Uma rede que olha o espectrograma ruidoso como uma <b>imagem</b> e devolve, para cada ponto, <b>quanto manter</b> (de 0 a 1).</p></div>
+<div class="c"><h3>No projeto</h3><p><b>1.942.289</b> parâmetros, treinada no <b>CETUC</b> (11,3 h, 8 locutores), em CPU, melhor modelo na <b>época 25</b>.</p></div>
+<div class="c"><h3>Como navegar</h3><p>Setas ← →, barra de espaço ou os botões abaixo. Vários slides têm partes clicáveis.</p></div>
+</div>
+<p class="src rv" style="--i:4"><span class="tag t-f">FEITO</span> = medido/implementado no projeto · <span class="tag t-h">HIPÓTESE</span> = explicação não testada.</p>
+</div></section>
+
+<!-- A1 -->
+<!-- N1 -->
+<section class="s" aria-label="O problema: segmentar"><div class="in">
+<p class="eb rv">★ Começando do zero</p>
+<h2 class="rv" style="--i:1">Três perguntas sobre a mesma imagem, e <span class="mk">a U-Net responde a mais detalhada</span></h2>
+<p class="lead rv" style="--i:2">Há uma "mancha" (o objeto de interesse) numa grade de pontos. Troque a pergunta e veja como muda a resposta.</p>
+<div class="sc rv" style="--i:3" id="sgSel" role="group" aria-label="Tipo de pergunta">
+<button class="btn" type="button" data-sg="cl" aria-pressed="false">1 · Classificar</button>
+<button class="btn" type="button" data-sg="de" aria-pressed="false">2 · Detectar</button>
+<button class="btn" type="button" data-sg="se" aria-pressed="false">3 · Segmentar</button>
+<button class="btn" type="button" data-sg="so" aria-pressed="true">4 · Segmentação suave (a nossa)</button>
+</div>
+<div class="rv" style="--i:4"><div class="sg" id="sgGrid" role="img" aria-label="Grade 14 por 9 com uma mancha no centro"></div></div>
+<p class="cap rv" style="--i:5" id="sgCap" aria-live="polite"></p>
+<div class="g g3">
+<div class="box one rv" style="--i:5"><b>Em palavras simples</b><p>Classificar é dizer <em>o que</em> há na foto. Detectar é desenhar uma <em>caixa</em>. Segmentar é <b>dizer, para cada pontinho, se ele faz parte do objeto</b>. A U-Net faz a terceira, e a nossa versão responde com um número entre 0 e 1, não só sim ou não.</p></div>
+<div class="box ana rv" style="--i:6"><b>Analogia · colorir dentro das linhas</b><p>Classificar é escrever "isto é um desenho de gato" na folha. Detectar é riscar um retângulo em volta. Segmentar é <b>pintar exatamente o gato</b>, sem sair do contorno. A U-Net é quem pinta.</p></div>
+<div class="box ex rv" style="--i:7"><b>Onde isso aparece</b><ul><li>Exame médico: marcar onde está um tumor (a origem da U-Net).</li><li>Carro autônomo: separar pista, calçada e pedestre.</li><li>Aqui: separar, no espectrograma, o que é <b>voz</b> do que é <b>ruído</b>.</li></ul></div>
+</div>
+</div></section>
+
+<!-- N2 -->
+<section class="s" aria-label="Lendo o espectrograma"><div class="in">
+<p class="eb rv">★ Como ler a "foto do som"</p>
+<h2 class="rv" style="--i:1">Espectrograma: <span class="mk">uma partitura com cores</span></h2>
+<p class="lead rv" style="--i:2">Eixo horizontal = tempo; vertical = frequência (grave embaixo, agudo em cima); quanto mais claro o ponto, mais energia. Clique nas partes para ver o que cada uma é.</p>
+<div class="sc rv" style="--i:3" id="rdSel" role="group" aria-label="Partes do espectrograma">
+<button class="btn" type="button" data-rd="v" aria-pressed="false">Vogais (harmônicos)</button>
+<button class="btn" type="button" data-rd="s" aria-pressed="false">Consoante fraca "s"</button>
+<button class="btn" type="button" data-rd="p" aria-pressed="false">Pausa</button>
+<button class="btn" type="button" data-rd="w" aria-pressed="false">Ruído branco</button>
+<button class="btn" type="button" data-rd="b" aria-pressed="false">Babble (outras vozes)</button>
+<button class="btn" type="button" data-rd="t" aria-pressed="true">Tudo</button>
+</div>
+<div class="c rv" style="--i:4;padding:.5rem"><svg id="rdSvg" viewBox="0 0 640 270" style="width:100%;height:auto;display:block" role="img" aria-label="Desenho esquemático de um espectrograma com vogais, consoante, pausa e ruído"></svg></div>
+<p class="cap rv" style="--i:5" id="rdCap" aria-live="polite"></p>
+<div class="g g2">
+<div class="box ana rv" style="--i:6"><b>Analogia · partitura</b><p>Numa partitura, o tempo corre para a direita e as notas agudas ficam no alto. Aqui é igual: uma vogal sustentada é uma <b>nota com vários "andares"</b> (os harmônicos), e o ruído é <b>poeira sobre o papel</b>.</p></div>
+<div class="box tip rv" style="--i:7"><b>Por que isso importa para a U-Net</b><p>Voz tem <b>forma</b> (listras paralelas, sílabas com começo e fim); ruído branco é <b>sem forma</b>. Como a rede é boa em reconhecer formas em imagens, ela consegue separá-los. O babble é difícil porque também tem listras: é voz, só que de outra pessoa.</p></div>
+</div>
+<p class="src rv" style="--i:8">Desenho esquemático, não é saída do modelo.</p>
+</div></section>
+
+<section class="s" aria-label="Analogias"><div class="in">
+<p class="eb rv">★ Antes de tudo: três analogias</p>
+<h2 class="rv" style="--i:1">Pense na U-Net como <span class="mk">um editor de fotos muito treinado</span></h2>
+<div class="g g3">
+<div class="c rv" style="--i:2"><h3>🖼️ O espectrograma é uma foto</h3><p>Imagine uma <b>foto do som</b>: da esquerda para a direita passa o tempo; de baixo para cima, do grave ao agudo. Onde há muita energia, o ponto é claro.</p><p>A voz aparece como <b>listras horizontais paralelas</b> (os harmônicos, como os dentes de um pente). O ruído branco é uma <b>névoa</b> espalhada por toda a foto. O babble são <b>outras pessoas desenhando listras por cima</b>.</p></div>
+<div class="c rv" style="--i:3"><h3>🎚️ A máscara é uma mesa de som gigante</h3><p>Uma mesa de som tem alguns botões de volume. Agora imagine uma com <b>um botão para cada ponto da foto</b>: são ~100 mil botões para 3 s de áudio (257 × 376).</p><p>A U-Net não "limpa" diretamente: ela <b>decide a posição de cada botão</b>, de 0 (mudo) a 1 (volume cheio). O áudio ruidoso passa por essa mesa.</p></div>
+<div class="c rv" style="--i:4"><h3>🧑‍🎓 O treino é um aluno com gabarito</h3><p>Mostramos ao aluno uma foto suja e, ao lado, a foto limpa (o gabarito). Ele chuta os botões, compara o resultado com o gabarito, vê o erro e corrige um pouco. Depois de <b>milhares de exercícios</b>, aprende sozinho a regra.</p><p>Ninguém disse a ele "listra horizontal é voz": ele descobriu.</p></div>
+</div>
+<div class="c hl rv" style="--i:5"><p>Ao longo do material, sempre que aparecer um termo abstrato, volte a estas três imagens: <b>foto do som</b>, <b>mesa com um botão por ponto</b>, <b>aluno com gabarito</b>.</p></div>
+</div></section>
+
+<!-- A2 -->
+<section class="s" aria-label="Quem é a U-Net na fila do pão"><div class="in" style="gap:.8rem">
+<p class="eb rv">★ Quem é a U-Net na fila do pão</p>
+<h2 class="rv" style="--i:1">Uma família de caixas <span class="mk">dentro de caixas</span></h2>
+<div class="rv" style="--i:2">
+<div style="border:2px solid var(--bd);border-radius:1rem;padding:.6rem .8rem;background:color-mix(in srgb,var(--bd) 35%,transparent)">
+<b style="color:var(--mut)">Inteligência artificial</b> <span class="src">qualquer sistema que toma decisões "inteligentes" (até regras escritas à mão)</span>
+<div style="border:2px solid color-mix(in srgb,var(--blue) 35%,var(--bd));border-radius:.9rem;padding:.6rem .8rem;margin-top:.4rem;background:color-mix(in srgb,var(--blue) 4%,transparent)">
+<b style="color:var(--mut)">Aprendizado de máquina</b> <span class="src">a regra é aprendida com exemplos, não escrita</span>
+<div style="border:2px solid var(--blue);border-radius:.8rem;padding:.6rem .8rem;margin-top:.4rem;background:color-mix(in srgb,var(--blue) 8%,transparent)">
+<b style="color:var(--blue)">Aprendizado profundo</b> <span class="src">redes neurais com muitas camadas (a disciplina)</span>
+<div style="border:2px solid var(--cy);border-radius:.7rem;padding:.6rem .8rem;margin-top:.4rem;background:color-mix(in srgb,var(--cy) 8%,transparent)">
+<b style="color:var(--cy)">Redes convolucionais (CNN)</b> <span class="src">usam "carimbos" que deslizam pela imagem</span>
+<div style="border:2px solid var(--pu);border-radius:.6rem;padding:.6rem .8rem;margin-top:.4rem;background:color-mix(in srgb,var(--pu) 9%,transparent)">
+<b style="color:var(--pu)">Codificador–decodificador</b> <span class="src">comprime e depois reconstrói</span>
+<div style="border:2px solid var(--m3);border-radius:.5rem;padding:.6rem .8rem;margin-top:.4rem;background:color-mix(in srgb,var(--m3) 12%,transparent)">
+<b style="color:var(--m3)">U-Net</b> <span class="src" style="color:var(--m3)">+ atalhos entre os níveis · saída do mesmo tamanho da entrada</span>
+</div></div></div></div></div></div></div>
+<div class="g g3">
+<div class="c rv" style="--i:3"><h3>Aprendizado supervisionado</h3><p>Ela aprende com pares <b>(pergunta, resposta)</b>: ruidoso e limpo. O Wiener, ao contrário, não aprende com exemplos: é uma fórmula fixa. (O'Shaughnessy, 2024, p. 118.)</p></div>
+<div class="c rv" style="--i:4"><h3>Regressão, não classificação</h3><p>Um classificador responde "qual categoria?" (gato ou cachorro; que palavra foi dita). A U-Net responde <b>"quanto?"</b> para cada ponto: um número de 0 a 1. O realce produz um sinal, o reconhecimento produz uma classe (O'Shaughnessy, 2024, p. 113).</p></div>
+<div class="c rv" style="--i:5"><h3>Nasceu em outro lugar</h3><p>Foi criada para <b>imagens médicas</b>: marcar, pixel a pixel, onde está uma célula. Aqui a ideia é a mesma, só que a "imagem" é o espectrograma e a pergunta é "quanto deste ponto é voz?" (Ronneberger et al., 2015, como origem do método).</p></div>
+</div>
+</div></section>
+
+<!-- A3 -->
+<section class="s" aria-label="Parentes da U-Net"><div class="in" style="gap:.8rem">
+<p class="eb rv">★ Os parentes, e o que cada um faria aqui</p>
+<h2 class="rv" style="--i:1">U-Net comparada a <span class="mk">outras redes que você viu em aula</span></h2>
+<div class="c rv" style="--i:2"><div style="overflow-x:auto"><table><thead><tr><th>Rede</th><th>Ideia em uma frase</th><th>Entra → sai</th><th>Relação com a U-Net</th></tr></thead><tbody>
+<tr><td><b>MLP</b> (rede densa)</td><td>Toda entrada ligada a todo neurônio da camada seguinte.</td><td>vetor → vetor</td><td>Para uma foto de 272×384 seriam bilhões de pesos e ela não saberia que pontos vizinhos se parecem. A CNN resolve isso com o carimbo.</td></tr>
+<tr><td><b>CNN classificadora</b></td><td>Carimbos + reduções até sobrar um rótulo.</td><td>imagem → "gato"</td><td>É a <b>metade de descida</b> da U-Net. A U-Net acrescenta a subida para devolver uma resposta <b>por pixel</b>.</td></tr>
+<tr><td><b>Autoencoder</b></td><td>Comprime num gargalo e reconstrói.</td><td>imagem → imagem</td><td>Mesmo formato de "U", mas <b>sem atalhos</b>: o detalhe fino se perde no gargalo. O'Shaughnessy (2024, p. 116) cita U-Net e autoencoders como as arquiteturas comuns em realce.</td></tr>
+<tr><td><b>RNN / LSTM</b></td><td>Lê a sequência em ordem, com memória.</td><td>sequência → sequência</td><td>Boa para tempo longo; a U-Net enxerga o tempo por uma janela fixa: cada ponto da máscara depende de ~1,4 s de áudio em volta (campo receptivo, calculado no modelo).</td></tr>
+<tr><td><b>Transformer</b></td><td>Atenção: cada parte "olha" para todas as outras.</td><td>sequência → sequência</td><td>É o que o <b>Whisper</b> usa. Vê a frase toda de uma vez, mas é bem mais pesado.</td></tr>
+<tr><td><b>GAN / difusão</b></td><td>Redes que <b>geram</b> dados novos.</td><td>ruído → imagem/som</td><td>Também usadas em realce (O'Shaughnessy, 2024, p. 118). A nossa U-Net não gera: <b>só atenua</b> o que já existe.</td></tr>
+</tbody></table></div></div>
+<div class="g g2">
+<div class="c rv" style="--i:3"><h3>🧠 U-Net do projeto</h3><ul><li>CNN codificador–decodificador com atalhos</li><li><b>1,9 milhão</b> de parâmetros</li><li>Treinada <b>por nós</b>, 11,3 h de fala, CPU</li><li>Entra espectrograma → sai máscara</li><li>Objetivo: parecer com o áudio limpo</li></ul></div>
+<div class="c rv" style="--i:4"><h3>🗣️ Whisper small</h3><ul><li>Transformer codificador–decodificador</li><li><b>244 milhões</b> de parâmetros (Niu et al., 2024)</li><li>Pré-treinado pela OpenAI com <b>680 mil horas</b> (Liu; Qu, 2024)</li><li>Entra espectrograma log-Mel → sai texto</li><li>Objetivo: acertar as palavras</li></ul></div>
+</div>
+<p class="src rv" style="--i:5">As duas são "codificador–decodificador", mas com tarefas opostas: a U-Net devolve <b>uma imagem do mesmo tamanho</b>; o Whisper transforma som em <b>texto</b>. A U-Net é ~125 vezes menor.</p>
+</div></section>
+
+<!-- 2 -->
+<!-- N3 -->
+<section class="s" aria-label="Mini-glossário"><div class="in" style="gap:.8rem">
+<p class="eb rv">★ Antes de continuar</p>
+<h2 class="rv" style="--i:1">Mini-glossário: <span class="mk">os termos em português simples</span></h2>
+<div class="c rv" style="--i:2"><div style="overflow-x:auto"><table><thead><tr><th>Termo</th><th>Em português simples</th><th>Onde aparece</th></tr></thead><tbody>
+<tr><td><b>Pixel</b> (ponto)</td><td>Um quadradinho da imagem, com um número dentro.</td><td>Cada ponto do espectrograma</td></tr>
+<tr><td><b>Canal</b></td><td>Uma "camada" da imagem. Foto colorida tem 3 (R, G, B); nossa entrada tem 1; dentro da rede há 16, 32… 256.</td><td>Diagrama da U</td></tr>
+<tr><td><b>Mapa de características</b></td><td>A "foto" que sai de um carimbo: mostra onde aquele padrão foi achado.</td><td>Convolução</td></tr>
+<tr><td><b>Convolução</b></td><td>Deslizar um carimbo pequeno (3×3) pela imagem, multiplicando e somando.</td><td>Todo bloco</td></tr>
+<tr><td><b>Peso</b> / parâmetro</td><td>Cada número do carimbo. A rede aprende esses números.</td><td>1.942.289 no total</td></tr>
+<tr><td><b>Max-pool</b></td><td>Reduzir a imagem à metade guardando o maior valor de cada quadrado 2×2.</td><td>Descida</td></tr>
+<tr><td><b>Conv. transposta</b></td><td>Dobrar o tamanho: cada ponto vira um quadrado 2×2.</td><td>Subida</td></tr>
+<tr><td><b>Atalho</b> (skip)</td><td>Cópia guardada na descida e colada na subida, para devolver o detalhe.</td><td>Linhas tracejadas</td></tr>
+<tr><td><b>Máscara</b></td><td>Um botão de volume (0 a 1) para cada ponto.</td><td>Saída da rede</td></tr>
+<tr><td><b>Sigmoide</b></td><td>Espreme qualquer número para entre 0 e 1.</td><td>Última camada</td></tr>
+<tr><td><b>STFT</b></td><td>Transformada que corta o áudio em janelas curtas e mede quanta energia há em cada frequência.</td><td>Entrada e saída</td></tr>
+<tr><td><b>Magnitude e fase</b></td><td>Magnitude = "quanto"; fase = "alinhamento da onda". A rede só mexe na magnitude.</td><td>Fluxo</td></tr>
+<tr><td><b>dB</b> (decibel)</td><td>Escala logarítmica de volume, parecida com a do ouvido.</td><td>Entrada normalizada</td></tr>
+<tr><td><b>Perda</b></td><td>Um número que mede o tamanho do erro. Treinar é fazê-lo cair.</td><td>Treino</td></tr>
+<tr><td><b>Gradiente</b></td><td>Para cada peso, a direção em que mexer para o erro diminuir.</td><td>Treino</td></tr>
+<tr><td><b>Época</b></td><td>Uma rodada de 250 passos de treino, seguida de uma prova (validação).</td><td>Treino</td></tr>
+<tr><td><b>WER</b></td><td>Porcentagem de palavras erradas na transcrição (menor é melhor).</td><td>Resultados</td></tr>
+</tbody></table></div></div>
+</div></section>
+
+<section class="s" aria-label="Onde ela entra"><div class="in">
+<p class="eb rv">1 · Onde ela entra</p>
+<h2 class="rv" style="--i:1">A U-Net é <span class="mk">uma rota</span> do experimento, entre o áudio e o Whisper</h2>
+<p class="lead rv" style="--i:2">Clique em cada etapa. A rede só mexe na <b>magnitude</b>; a fase do áudio ruidoso volta intacta.</p>
+<div class="flow rv" style="--i:3" id="flow"></div>
+<p class="cap rv" style="--i:4" id="fcap" aria-live="polite"></p>
+<div class="pl rv" style="--i:4"><button class="btn" type="button" id="fplay">▶ Percorrer o caminho</button></div>
+<p class="src rv" style="--i:5">Fonte: <code>treino/modelo.py</code>, função <code>realcar()</code>; STFT 16 kHz, janela 512, passo 128.</p>
+</div></section>
+
+<!-- 3 -->
+<section class="s" aria-label="Máscara"><div class="in">
+<p class="eb rv">2 · A ideia central</p>
+<h2 class="rv" style="--i:1">Máscara: <span class="mk">um "dimmer" para cada ponto</span> do espectrograma</h2>
+<p class="lead rv" style="--i:2">Resultado = máscara × ruidoso, ponto a ponto. Branco na máscara = deixa passar (1); preto = apaga (0). Troque a máscara e compare com o limpo.</p>
+<div class="sc rv" style="--i:3" id="msel" role="group" aria-label="Tipo de máscara">
+<button class="btn" type="button" data-m="um" aria-pressed="false">Sem máscara (tudo 1)</button>
+<button class="btn" type="button" data-m="boa" aria-pressed="true">Máscara boa</button>
+<button class="btn" type="button" data-m="agr" aria-pressed="false">Máscara agressiva</button>
+</div>
+<div class="cv rv" style="--i:4">
+<figure><canvas id="cvN" width="96" height="64"></canvas><figcaption><b>Ruidoso</b> (entrada)</figcaption></figure>
+<figure><canvas id="cvM" width="96" height="64"></canvas><figcaption><b>Máscara</b> (o que a rede prevê)</figcaption></figure>
+<figure><canvas id="cvR" width="96" height="64"></canvas><figcaption><b>Resultado</b> = máscara × ruidoso</figcaption></figure>
+<figure><canvas id="cvC" width="96" height="64"></canvas><figcaption><b>Limpo</b> (só existe no treino)</figcaption></figure>
+</div>
+<p class="cap rv" style="--i:5" id="mcap" aria-live="polite"></p>
+<p class="src rv" style="--i:6">Ilustração sintética (harmônicos + ruído gerados aqui), não é saída do modelo. Eixo vertical = frequência (grave embaixo), horizontal = tempo.</p>
+</div></section>
+
+<!-- B1 -->
+<section class="s" aria-label="Máscara em números"><div class="in">
+<p class="eb rv">✎ Exemplo com números</p>
+<h2 class="rv" style="--i:1">A máscara em <span class="mk">três pontos da foto</span></h2>
+<p class="lead rv" style="--i:2">Valores de magnitude inventados, mas na proporção certa. A conta é sempre a mesma: <b>resultado = máscara × ruidoso</b>.</p>
+<div class="c rv" style="--i:3"><table><thead><tr><th>Ponto</th><th>O que há ali</th><th class="n">Ruidoso</th><th class="n">Máscara</th><th class="n">Resultado</th><th>Leitura</th></tr></thead><tbody>
+<tr><td>A</td><td>vogal forte "a" + pouco ruído</td><td class="n">0,80</td><td class="n">0,95</td><td class="n">0,76</td><td>✅ passa quase tudo</td></tr>
+<tr><td>B</td><td>só ruído (pausa entre palavras)</td><td class="n">0,30</td><td class="n">0,05</td><td class="n">0,015</td><td>✅ ruído cai 20×</td></tr>
+<tr><td>C</td><td>consoante fraca "s" + babble forte</td><td class="n">0,35</td><td class="n">0,10</td><td class="n">0,035</td><td>❌ a consoante sumiu junto</td></tr>
+</tbody></table></div>
+<div class="g g2">
+<div class="c bad rv" style="--i:4"><h3>O problema está no ponto C</h3><p>A rede ficou em dúvida: "isso é voz ou é a voz de outra pessoa ao fundo?". Na dúvida, abaixou o botão. Para o ouvido, o som ficou mais limpo. Para o Whisper, o "s" de "escolas" sumiu, e ele não tem como adivinhar.</p></div>
+<div class="c ok rv" style="--i:5"><h3>O que a mistura faz com esse ponto</h3><p>Mistura = 0,5 × U-Net + 0,5 × original. Como a U-Net usa a mesma fase do original, isso equivale a um <b>botão efetivo de 0,5 × m + 0,5</b>:</p><p>ponto C: 0,5 × 0,10 + 0,5 = <b>0,55</b> → resultado ≈ 0,19 (o "s" volta)<br>ponto B: 0,5 × 0,05 + 0,5 = <b>0,525</b> → o ruído cai só pela metade</p><p>Ou seja: <b>nenhum botão desce abaixo de 0,5</b>. Perde-se parte da limpeza, mas nada é apagado.</p></div>
+</div>
+<p class="src rv" style="--i:6">A equivalência é aproximada: a mistura é feita na forma de onda e depois o volume é igualado (edp_lab.igualar_nivel, chamado em benchmark_asr.py), o que multiplica tudo por um mesmo fator.</p>
+</div></section>
+
+<!-- 4 -->
+<section class="s" aria-label="Wiener x U-Net"><div class="in">
+<p class="eb rv">3 · Parentesco com o Wiener</p>
+<h2 class="rv" style="--i:1">Mesma saída, <span class="mk">origem diferente</span></h2>
+<div class="g g2">
+<div class="c rv" style="--i:2"><h3>📉 Wiener (fórmula)</h3><p>Estima o ruído nas pausas e calcula um ganho por frequência: <code>G = ξ/(1+ξ)</code>, com ξ = SNR estimada. É uma máscara <b>calculada</b>, igual para qualquer voz.</p><p class="src">edp_lab.py, ganho_reducao()</p></div>
+<div class="c rv" style="--i:3"><h3>🧠 U-Net (aprendida)</h3><p>Ninguém escreve a regra. A rede vê milhares de pares (ruidoso, limpo) e <b>aprende</b> qual máscara aproxima o limpo. Pode usar contexto: harmônicos, formato da sílaba, vizinhança no tempo.</p><p class="src">treino/modelo.py: "a máscara aprendida em vez de calculada por Wiener"</p></div>
+</div>
+<div class="c hl rv" style="--i:4"><h3>Consequência importante</h3><p>A saída passa por uma <b>sigmoide</b>, então a máscara fica entre 0 e 1: a rede <b>só consegue atenuar</b>. O que ela apagar por engano não volta. E a fase continua a do ruidoso. Guarde isso para entender a mistura no fim.</p></div>
+</div></section>
+
+<!-- 5 -->
+<section class="s" aria-label="Entrada"><div class="in">
+<p class="eb rv">4 · O que entra na rede</p>
+<h2 class="rv" style="--i:1">O espectrograma vira <span class="mk">uma imagem de 1 canal</span></h2>
+<div class="g g2">
+<div class="c rv" style="--i:2"><h3>Do áudio à imagem</h3><ol>
+<li>STFT: janela de 512 amostras (32 ms), passo de 128 (8 ms).</li>
+<li>Magnitude |X| em dB, normalizada: <code>(20·log10(|X|+1e-5) + 20) / 40</code>.</li>
+<li>Um trecho de <b>3 s</b> dá <b>257 frequências × 376 quadros</b>.</li>
+<li>A rede completa até múltiplos de 16 (repete a borda): <b>272 × 384</b>. Depois corta de volta.</li></ol></div>
+<div class="c rv" style="--i:3"><h3>Por que em dB?</h3><p>A fala vai de sons muito fortes (vogais) a muito fracos (consoantes). Em escala linear, quase tudo vira preto e só as vogais aparecem. O dB comprime essa faixa, como o ouvido faz, e a imagem ganha "contraste" para a rede.</p>
+<h3 style="margin-top:.7rem">Por que múltiplo de 16?</h3><p>A rede divide o tamanho por 2 quatro vezes (2⁴ = 16). Sem o ajuste, as divisões não fechariam.</p></div>
+</div>
+<p class="src rv" style="--i:4">Fonte: treino/modelo.py (feature, forward). Tamanhos conferidos executando o modelo com um trecho de 3 s.</p>
+<div class="box one rv" style="--i:5;font-size:.85rem"><b>Nota de rodapé · o que é "1 canal"?</b><p>Canal é <b>uma camada de números</b> com o mesmo tamanho da imagem. Uma foto em preto e branco tem <b>1 canal</b> (um número por ponto: o brilho). Uma foto colorida tem <b>3 canais</b> (vermelho, verde e azul empilhados). O espectrograma tem só <b>1 canal</b>: em cada ponto há um único número, a energia em dB. Por isso a entrada da rede tem forma <code>1 × 272 × 384</code> (canais × frequências × quadros). Dentro da U-Net, cada nível passa a ter 16, 32, 64… canais: são "fotos" novas, uma por padrão procurado.</p></div>
+</div></section>
+
+<!-- 6 -->
+<section class="s" aria-label="Arquitetura"><div class="in" style="gap:.7rem">
+<p class="eb rv">5 · A arquitetura</p>
+<h2 class="rv" style="--i:1">Por que "U": <span class="mk">desce resumindo, sobe reconstruindo</span></h2>
+<p class="lead rv" style="--i:2;font-size:.95rem">Clique em cada bloco. Largura ≈ número de canais; altura ≈ tamanho da imagem naquele nível.</p>
+<div class="uwrap rv" style="--i:3"><svg id="usvg" viewBox="0 0 900 430" role="img" aria-label="Diagrama da U-Net do projeto: 4 níveis de codificador, fundo e 4 níveis de decodificador com conexões de atalho"></svg></div>
+<div class="pl rv" style="--i:4"><button class="btn" type="button" id="uplay">▶ Ver os dados passando</button><span class="cnt" id="ustep"></span></div>
+<p class="cap rv" style="--i:4" id="ucap" aria-live="polite"></p>
+</div></section>
+
+<!-- C1 -->
+<!-- N4 -->
+<section class="s" aria-label="Os números a cada nível"><div class="in" style="gap:.7rem">
+<p class="eb rv">★ Animação: o que muda ao descer</p>
+<h2 class="rv" style="--i:1">Imagem <span class="mk">encolhe</span>, canais <span class="mk">crescem</span></h2>
+<p class="lead rv" style="--i:2;font-size:.95rem">Cada bloco representa a "pilha" de mapas de um nível: altura ≈ tamanho da imagem, largura ≈ número de canais. Use o botão ou o controle para andar pelos níveis.</p>
+<div class="c rv" style="--i:3;padding:.5rem"><svg id="shSvg" viewBox="0 0 820 240" style="width:100%;height:auto;display:block;min-width:560px" role="img" aria-label="Pilhas de mapas: a imagem encolhe e os canais aumentam a cada nível"></svg></div>
+<div class="pl rv" style="--i:4"><button class="btn" type="button" id="shPlay">▶ Descer nível a nível</button>
+<label class="rng">nível <input type="range" id="shRange" min="1" max="5" value="1" aria-label="Nível"> <b id="shV">1</b></label></div>
+<p class="cap rv" style="--i:4" id="shCap" aria-live="polite"></p>
+<div class="g g2">
+<div class="c rv" style="--i:5"><h3>Quantos números há em cada nível?</h3><p class="src">Altura × largura × canais. A barra mostra a proporção.</p><div class="bars" id="shBars"></div></div>
+<div class="box one rv" style="--i:6"><b>O que esse desenho mostra</b><p>Em cada descida a imagem perde <b>metade da altura e metade da largura</b> (÷4 de pontos), mas os canais <b>dobram</b> (×2). Resultado: o total de números cai <b>pela metade</b> a cada nível.</p><p>É como resumir um capítulo: menos linhas, mas cada linha carrega <b>mais significado</b> (mais canais = mais "tipos de padrão" descritos). Em cima a rede vê detalhe; embaixo vê o todo.</p></div>
+</div>
+</div></section>
+
+<section class="s" aria-label="Analogia do mapa"><div class="in">
+<p class="eb rv">★ Analogia para o "U"</p>
+<h2 class="rv" style="--i:1">Como achar uma rua <span class="mk">no Google Maps</span></h2>
+<div class="g g3">
+<div class="c rv" style="--i:2"><h3>⬇️ Descer = afastar o zoom</h3><p>Perto demais, você só vê o asfalto e não sabe em que bairro está. Afastando, perde os detalhes, mas entende <b>o contexto</b>: "isto é o centro, aquilo é um rio".</p><p>Na U-Net: no alto ela vê um pedacinho de 31 Hz × 8 ms. No fundo, cada ponto é um bloco de 500 Hz × 128 ms e enxerga ~1 s de contexto: ela "vê sílabas inteiras" e percebe se aquilo é voz ou o burburinho de fundo.</p></div>
+<div class="c rv" style="--i:3"><h3>⬆️ Subir = aproximar de novo</h3><p>Decidido o bairro, você precisa voltar ao zoom da rua para pôr o alfinete <b>no número certo</b>. A máscara precisa ter o mesmo tamanho da foto original: um botão por ponto.</p></div>
+<div class="c rv" style="--i:4"><h3>📸 Atalho = print antes de afastar</h3><p>Se você só tivesse o mapa afastado, ao aproximar a imagem sairia borrada. A U-Net tira um <b>"print"</b> de cada nível antes de afastar e o cola de volta na subida. Assim ela junta <b>"o que é"</b> (do fundo) com <b>"onde exatamente"</b> (do print).</p></div>
+</div>
+<div class="c hl rv" style="--i:5"><h3>Outra imagem: o desenhista</h3><p>Um desenhista afasta o papel para ver se a composição está boa (contexto) e depois volta a desenhar os detalhes. Os atalhos são como uma <b>cópia em papel vegetal</b> dos traços finos, colocada por cima quando ele volta ao detalhe.</p></div>
+</div></section>
+
+<!-- C2 -->
+<section class="s" aria-label="Convolução passo a passo"><div class="in">
+<p class="eb rv">✎ Exemplo com números: a convolução</p>
+<h2 class="rv" style="--i:1">Um "carimbo" 3×3 que <span class="mk">procura listras horizontais</span></h2>
+<p class="lead rv" style="--i:2">Pegue um pedacinho 3×3 da foto do som, multiplique casa a casa pelo carimbo e some tudo. Número alto = "achei o padrão". Escolha o pedaço:</p>
+<div class="sc rv" style="--i:3" id="csel" role="group" aria-label="Pedaço do espectrograma">
+<button class="btn" type="button" data-p="harm" aria-pressed="true">Harmônico (listra)</button>
+<button class="btn" type="button" data-p="ruido" aria-pressed="false">Ruído (manchas)</button>
+<button class="btn" type="button" data-p="sil" aria-pressed="false">Silêncio</button>
+</div>
+<div class="g g3 rv" style="--i:4" id="conv"></div>
+<p class="cap rv" style="--i:5" id="ccap" aria-live="polite"></p>
+<div class="c rv" style="--i:6"><h3>🎞️ Agora o carimbo deslizando pela foto inteira</h3>
+<div class="g g2" style="align-items:start">
+<div><p class="src" style="text-align:center">Foto do som (7 frequências × 10 quadros). Há um harmônico na linha 4 e ruído espalhado.</p><table class="mini" id="slIn"></table></div>
+<div><p class="src" style="text-align:center">Mapa de saída depois da LeakyReLU: "onde achei listra".</p><table class="mini" id="slOut"></table></div>
+</div>
+<div class="pl"><button class="btn" type="button" id="slPlay">▶ Deslizar o carimbo</button><span class="cnt" id="slCnt"></span></div></div>
+<div class="c rv" style="--i:7"><p>Na rede real, ninguém escolhe os pesos do carimbo: eles são <b>aprendidos no treino</b>. O primeiro nível tem 16 carimbos diferentes (16 canais), cada um especializado em um padrão: listra, início de sílaba, mancha de ruído... O carimbo desliza pela foto inteira, ponto por ponto, e gera um "mapa de onde achei o padrão". Este carimbo aqui foi escolhido à mão só para ilustrar.</p></div>
+</div></section>
+
+<!-- C3 -->
+<!-- N5 -->
+<section class="s" aria-label="O que cada carimbo enxerga"><div class="in">
+<p class="eb rv">★ Animação: carimbos em ação</p>
+<h2 class="rv" style="--i:1">Cada canal é <span class="mk">um carimbo especialista</span></h2>
+<p class="lead rv" style="--i:2">Três carimbos 3×3, escolhidos à mão, passam sobre o mesmo espectrograma sintético. Na rede real os números dos carimbos são aprendidos, mas a ideia é esta: cada um destaca um padrão.</p>
+<div class="sc rv" style="--i:3"><button class="btn" type="button" id="ftRelu" aria-pressed="false">Aplicar LeakyReLU (filtrar o negativo)</button></div>
+<div class="cv rv" style="--i:4">
+<figure><canvas id="ftIn" width="96" height="64"></canvas><figcaption><b>Entrada</b> (espectrograma sintético)</figcaption></figure>
+<figure><canvas id="ftA" width="96" height="64"></canvas><figcaption><b>Carimbo A</b>: listra horizontal (harmônicos)</figcaption></figure>
+<figure><canvas id="ftB" width="96" height="64"></canvas><figcaption><b>Carimbo B</b>: início de som (borda no tempo)</figcaption></figure>
+<figure><canvas id="ftC" width="96" height="64"></canvas><figcaption><b>Carimbo C</b>: suavizar (média)</figcaption></figure>
+</div>
+<p class="cap rv" style="--i:5" id="ftCap" aria-live="polite"></p>
+<div class="g g3">
+<div class="c rv" style="--i:6"><h3>Carimbo A</h3><pre>−1 −1 −1
+ 2  2  2
+−1 −1 −1</pre><p class="sm">Gosta de linha clara no meio e escura em cima e embaixo: acende nos harmônicos.</p></div>
+<div class="c rv" style="--i:7"><h3>Carimbo B</h3><pre>−1 0 1
+−2 0 2
+−1 0 1</pre><p class="sm">Compara "depois" com "antes" no tempo: acende quando uma sílaba começa (claro) e fica negativo quando termina.</p></div>
+<div class="c rv" style="--i:8"><h3>Carimbo C</h3><pre>1/9 1/9 1/9
+1/9 1/9 1/9
+1/9 1/9 1/9</pre><p class="sm">Média dos 9 vizinhos: borra a imagem e atenua pontinhos isolados (ruído).</p></div>
+</div>
+<div class="box one rv" style="--i:9"><b>Em palavras simples</b><p>Imagine 16 detetives, cada um treinado para procurar <b>uma pista diferente</b> na mesma foto. Cada detetive entrega um mapa mostrando onde achou a pista. Os 16 mapas juntos são os <b>16 canais</b> do primeiro nível. Os níveis seguintes combinam as pistas em ideias maiores (sílaba, voz, ruído).</p></div>
+<p class="src rv" style="--i:10">Ilustração sintética, não é saída do modelo. Mapas normalizados para exibição.</p>
+</div></section>
+
+<section class="s" aria-label="Pooling, ativação, sigmoide"><div class="in">
+<p class="eb rv">✎ Exemplo com números: as outras peças</p>
+<h2 class="rv" style="--i:1">Max-pool, LeakyReLU e sigmoide <span class="mk">em contas de 1 linha</span></h2>
+<div class="g g3">
+<div class="c rv" style="--i:2"><h3>⬇️ Max-pool 2×2 (resumir)</h3><p>Divide em quadrados 2×2 e guarda só <b>o maior</b> de cada um:</p>
+<pre>0,1 0,8 │ 0,2 0,1
+0,3 0,2 │ 0,1 0,0      →   0,8  0,2
+────────┼────────          0,2  0,9
+0,0 0,1 │ 0,9 0,4
+0,2 0,1 │ 0,3 0,6</pre>
+<p>Como "o resumo da reunião": de 4 falas, fica a mais importante. A imagem cai pela metade em cada eixo.</p></div>
+<div class="c rv" style="--i:3"><h3>🚦 LeakyReLU (filtrar)</h3><p>Positivo passa igual; negativo vira 10%:</p>
+<pre>  4,2  →  4,2
+ −0,9  → −0,09
+  0    →  0</pre>
+<p>Como um porteiro: quem tem convite (sinal positivo, "achei o padrão") entra; quem não tem quase não entra. É o que deixa a rede tomar decisões, e não só fazer médias.</p></div>
+<div class="c rv" style="--i:4"><h3>🎚️ Sigmoide (virar botão 0–1)</h3><p>A última camada dá um número qualquer; a sigmoide o espreme entre 0 e 1:</p>
+<pre> −4  →  0,02  (quase mudo)
+  0  →  0,50  (meio a meio)
+ +4  →  0,98  (volume cheio)</pre>
+<p>É ela que transforma a "opinião" da rede na posição do botão da mesa de som. Por isso o botão nunca passa de 1: <b>a rede não consegue aumentar</b> o que foi gravado.</p></div>
+</div>
+<div class="g g2">
+<div class="c rv" style="--i:5"><h3>🎞️ Max-pool em câmera lenta</h3><div class="g g2" style="align-items:center"><table class="mini" id="mpIn"></table><table class="mini" id="mpOut"></table></div><p class="cnt" id="mpCap" style="text-align:center"></p></div>
+<div class="c rv" style="--i:5"><h3>🎞️ A sigmoide desenhada</h3><svg id="sig" viewBox="0 0 300 150" style="width:100%;height:auto" role="img" aria-label="Curva da sigmoide com um ponto percorrendo de −6 a +6"></svg><p class="cnt" id="sigCap" style="text-align:center"></p></div>
+</div>
+<div class="c rv" style="--i:6"><h3>⬆️ E a subida? Convolução transposta 2×2</h3><p>É o contrário do max-pool: cada ponto vira um quadrado 2×2 (com pesos aprendidos), dobrando o tamanho. Sozinha ela dá uma imagem "pixelada"; por isso logo em seguida entra o print do atalho e um bloco de convoluções para refinar.</p></div>
+</div></section>
+
+<!-- 7 -->
+<!-- N6 -->
+<section class="s" aria-label="Subir: convolução transposta"><div class="in">
+<p class="eb rv">★ Animação: a subida</p>
+<h2 class="rv" style="--i:1">Convolução transposta: <span class="mk">cada ponto vira um quadrado 2×2</span></h2>
+<p class="lead rv" style="--i:2">Pegue cada número da entrada pequena (2×2), multiplique o carimbo 2×2 por ele e <b>carimbe o resultado</b> na saída (4×4). Sem sobreposição, porque o passo é 2.</p>
+<div class="g g3 rv" style="--i:3;align-items:start">
+<div class="c"><h3>Entrada 2×2</h3><table class="mini big" id="tcIn"></table></div>
+<div class="c"><h3>× Carimbo 2×2 (pesos)</h3><table class="mini big" id="tcK"></table></div>
+<div class="c"><h3>= Saída 4×4</h3><table class="mini big" id="tcOut"></table></div>
+</div>
+<div class="pl rv" style="--i:4"><button class="btn" type="button" id="tcPlay">▶ Carimbar</button><span class="cnt" id="tcCnt"></span></div>
+<p class="cap rv" style="--i:4" id="tcCap" aria-live="polite"></p>
+<div class="g g2">
+<div class="box one rv" style="--i:5"><b>Em palavras simples</b><p>Na descida, 4 pontos viravam 1 (max-pool). Na subida, <b>1 ponto vira 4</b>. Mas quem decide os 4 valores é um carimbo <b>aprendido</b>, e não uma cópia simples.</p></div>
+<div class="box warn rv" style="--i:6"><b>Por que só isso não basta</b><p>O resultado ainda sai "em blocos", sem saber onde exatamente estava cada harmônico: essa informação foi jogada fora no max-pool. Por isso, logo depois, entra o <b>atalho</b> (próximos slides) e um bloco de convoluções para refinar.</p></div>
+</div>
+</div></section>
+
+<section class="s" aria-label="Bloco"><div class="in">
+<p class="eb rv">6 · O tijolo da rede</p>
+<h2 class="rv" style="--i:1">Cada bloco: <span class="mk">2 × (convolução 3×3 → BatchNorm → LeakyReLU)</span></h2>
+<div class="g g3">
+<div class="c rv" style="--i:2"><h3>Convolução 3×3</h3><p>Um "carimbo" de 3×3 pesos que desliza pela imagem. No nível 1 ele enxerga <b>3 frequências × 3 quadros</b> (~94 Hz × 24 ms). Cada canal tem seu carimbo: um pode detectar harmônico horizontal, outro um início de consoante.</p></div>
+<div class="c rv" style="--i:3"><h3>BatchNorm</h3><p>Normaliza as ativações de cada canal no lote. Deixa o treino mais estável e permite taxa de aprendizado maior.</p></div>
+<div class="c rv" style="--i:4"><h3>LeakyReLU (0,1)</h3><p>A não linearidade: positivo passa, negativo vira 10% do valor. Sem ela, empilhar camadas seria só uma grande multiplicação linear.</p></div>
+</div>
+<div class="c rv" style="--i:5"><h3>A escala cresce a cada nível</h3>
+<table><thead><tr><th>Nível</th><th>Canais</th><th>Tamanho</th><th>1 "pixel" equivale a</th></tr></thead><tbody>
+<tr><td>1</td><td class="n">16</td><td>272 × 384</td><td>31 Hz × 8 ms</td></tr>
+<tr><td>2</td><td class="n">32</td><td>136 × 192</td><td>62 Hz × 16 ms</td></tr>
+<tr><td>3</td><td class="n">64</td><td>68 × 96</td><td>125 Hz × 32 ms</td></tr>
+<tr><td>4</td><td class="n">128</td><td>34 × 48</td><td>250 Hz × 64 ms</td></tr>
+<tr><td>Fundo</td><td class="n">256</td><td>17 × 24</td><td>500 Hz × 128 ms</td></tr></tbody></table>
+<p style="margin-top:.4rem">Em cima, a rede vê detalhe fino (um harmônico). No fundo, vê "a sílaba inteira" e o padrão geral do ruído, com muitos canais para descrever isso.</p></div>
+<p class="src rv" style="--i:6">16 kHz / 512 = 31,25 Hz por linha; passo 128 = 8 ms por coluna; cada max-pool 2×2 dobra os dois. O "pixel" é a resolução; o que cada ponto <b>enxerga</b> (campo receptivo) é maior: ~1 s × 3,9 kHz no fundo e ~1,4 s × 5,9 kHz na máscara final (medido pelo gradiente no modelo).</p>
+</div></section>
+
+<!-- 8 -->
+<section class="s" aria-label="Atalhos"><div class="in">
+<p class="eb rv">7 · O segredo do "U"</p>
+<h2 class="rv" style="--i:1">As conexões de atalho <span class="mk">devolvem o detalhe</span></h2>
+<div class="g g2">
+<div class="c bad rv" style="--i:2"><h3>Sem atalho (codificador–decodificador simples)</h3><p>Para chegar ao fundo, a imagem é reduzida 16× em cada eixo. Ao subir de novo, a rede teria que "adivinhar" onde estava cada harmônico a partir de um resumo de 500 Hz × 128 ms. A máscara sairia <b>borrada</b>.</p></div>
+<div class="c ok rv" style="--i:3"><h3>Com atalho (U-Net)</h3><p>Antes de reduzir, cada nível guarda uma cópia. Na subida, essa cópia é <b>concatenada</b> ao que vem de baixo. O decodificador junta "o quê" (contexto do fundo) com "onde exatamente" (detalhe do atalho).</p></div>
+</div>
+<div class="c rv" style="--i:4"><h3>No código</h3>
+<pre>skips = []
+for e in self.enc:            # descida
+    x = e(x); skips.append(x) # guarda a cópia
+    x = max_pool2d(x, 2)      # reduz pela metade
+x = self.fundo(x)
+for up, dec, s in zip(self.ups, self.dec, reversed(skips)):
+    x = dec(torch.cat([up(x), s], dim=1))   # sobe + junta o atalho
+return sigmoid(self.saida(x))               # máscara 0..1</pre>
+<p class="src">treino/modelo.py, UNet.forward (resumido)</p></div>
+<p class="src rv" style="--i:5">A U-Net foi proposta para segmentar imagens biomédicas (Ronneberger et al., 2015, citado no relatório como origem do método). Aqui a "segmentação" é suave: quanto de cada ponto é fala.</p>
+</div></section>
+
+<!-- 9 -->
+<!-- N7 -->
+<section class="s" aria-label="Atalho em ação"><div class="in">
+<p class="eb rv">★ Animação: com e sem atalho</p>
+<h2 class="rv" style="--i:1">Sem atalho a máscara sai <span class="mk">borrada</span></h2>
+<p class="lead rv" style="--i:2">Para simular o efeito, a máscara ideal é "resumida" em blocos (como se só tivéssemos o fundo da U) e depois comparada com a máscara que mantém o detalhe (como se o atalho devolvesse a posição exata). Escolha o tamanho do bloco.</p>
+<div class="sc rv" style="--i:3" id="skSel" role="group" aria-label="Fator de redução">
+<button class="btn" type="button" data-b="2" aria-pressed="false">÷2</button>
+<button class="btn" type="button" data-b="4" aria-pressed="false">÷4</button>
+<button class="btn" type="button" data-b="8" aria-pressed="true">÷8</button>
+<button class="btn" type="button" data-b="16" aria-pressed="false">÷16 (como o fundo da U-Net)</button>
+</div>
+<div class="cv rv" style="--i:4">
+<figure><canvas id="skM1" width="96" height="64"></canvas><figcaption><b>Máscara só com o fundo</b> (blocos)</figcaption></figure>
+<figure><canvas id="skR1" width="96" height="64"></canvas><figcaption><b>Resultado</b>: faixas finas se perdem</figcaption></figure>
+<figure><canvas id="skM2" width="96" height="64"></canvas><figcaption><b>Máscara com atalho</b> (detalhe preservado)</figcaption></figure>
+<figure><canvas id="skR2" width="96" height="64"></canvas><figcaption><b>Resultado</b>: harmônicos nítidos</figcaption></figure>
+</div>
+<p class="cap rv" style="--i:5" id="skCap" aria-live="polite"></p>
+<div class="g g2">
+<div class="c rv" style="--i:6"><h3>Concatenar: empilhar canais</h3>
+<p class="src">No nível 4 da subida, por exemplo:</p>
+<div class="pipe" style="margin:.4rem 0"><span class="st">de baixo<br>128 canais</span><span class="ar">+</span><span class="st">atalho<br>128 canais</span><span class="ar">=</span><span class="st">256 canais</span><span class="ar">→</span><span class="st">2 convs<br>→ 128</span></div>
+<p>Concatenar não soma nem mistura: <b>coloca lado a lado</b>. Quem decide como usar as duas fontes são os carimbos do bloco seguinte.</p></div>
+<div class="box ana rv" style="--i:7"><b>Analogia · papel vegetal</b><p>O mapa afastado diz <b>"é um harmônico por aqui"</b>. O atalho é o papel vegetal com os traços finos calcados por cima, dizendo <b>"exatamente nesta linha"</b>. Juntando os dois, o desenho fica certo e nítido.</p></div>
+</div>
+<p class="src rv" style="--i:8">Ilustração sintética (harmônicos + ruído gerados aqui), não é saída do modelo.</p>
+</div></section>
+
+<section class="s" aria-label="Parâmetros"><div class="in">
+<p class="eb rv">8 · Tamanho</p>
+<h2 class="rv" style="--i:1">1.942.289 parâmetros: <span class="mk">quase metade no fundo</span></h2>
+<div class="g g2">
+<div class="c rv" style="--i:2"><table><thead><tr><th>Parte</th><th class="n">Parâmetros</th><th class="n">%</th></tr></thead><tbody>
+<tr><td>Codificador (4 blocos)</td><td class="n">293.712</td><td class="n">15%</td></tr>
+<tr><td>Fundo (1 bloco, 256 canais)</td><td class="n">885.760</td><td class="n">46%</td></tr>
+<tr><td>Decodificador (4 subidas + 4 blocos)</td><td class="n">762.800</td><td class="n">39%</td></tr>
+<tr><td>Saída (conv 1×1)</td><td class="n">17</td><td class="n">0%</td></tr>
+<tr><td><b>Total</b></td><td class="n"><b>1.942.289</b></td><td class="n"></td></tr></tbody></table>
+<p class="src" style="margin-top:.4rem">Contado com <code>contar_parametros()</code> sobre <code>UNet(base=16, niveis=4)</code>.</p></div>
+<div class="c rv" style="--i:3"><h3>Por que o fundo pesa tanto?</h3><p>Uma conv 3×3 tem <code>3·3·canais_entrada·canais_saída</code> pesos. No fundo, 128→256 e 256→256 canais: os números se multiplicam. A imagem é pequena ali, mas os <b>canais</b> são muitos.</p>
+<h3 style="margin-top:.7rem">É uma rede pequena</h3><p>O Whisper small tem centenas de milhões. Na prática, a U-Net custou <b>0,008 s por segundo de áudio</b> em CPU, contra <b>0,150</b> do Whisper small. <span class="tag t-f">FEITO</span></p><p class="src">CONTEXTO_MESTRE (fator de tempo real)</p></div>
+</div>
+</div></section>
+
+<!-- 10 -->
+<section class="s" aria-label="Treino"><div class="in">
+<p class="eb rv">9 · Como ela aprendeu</p>
+<h2 class="rv" style="--i:1">Treino: <span class="mk">ruído novo a cada passo</span>, comparado com o limpo</h2>
+<div class="g g3">
+<div class="c rv" style="--i:2"><h3>📚 Dados</h3><ul><li><b>CETUC</b> (FalaBrasil): 8 locutores de treino, 11,3 h; 3 de validação.</li><li>Trechos de <b>3 s</b> sorteados.</li><li>Ruído gerado na hora: <b>branco, rosa, marrom, babble</b> (soma de 6 falas).</li><li>SNR sorteado entre <b>−5 e 20 dB</b>.</li></ul></div>
+<div class="c rv" style="--i:3"><h3>⚙️ Otimização</h3><ul><li>4.000 trechos por época, lote 16 → 250 passos.</li><li>AdamW, taxa 1e-3 com OneCycle, weight decay 1e-4.</li><li>Até 30 épocas; guarda o menor erro de validação: <b>época 25</b>.</li><li>Validação: 400 trechos fixos de outros locutores.</li></ul></div>
+<div class="c rv" style="--i:4"><h3>🎯 A perda (o "erro")</h3><p>Compara <b>máscara × ruidoso</b> com o <b>limpo</b>, em duas escalas:</p><ul><li>diferença média em <b>dB</b> (÷ 40): cuida dos sons fracos;</li><li>diferença em <b>magnitude^0,3</b>: cuida dos fortes.</li></ul><p>A rede nunca é avaliada pelo Whisper. <b>Ela aprende a parecer com o limpo, não a ser entendida.</b></p></div>
+</div>
+<div class="c hl rv" style="--i:5"><p>⚠️ Para a apresentação: como o <b>marrom entrou no treino</b>, ele <b>não</b> é um ruído "não visto" pela U-Net (treino/dados.py, <code>TIPOS</code>; RELATORIO.md, seção 15.3). O "não visto" do protocolo era para o LoRA, que ficou para o futuro.</p></div>
+<p class="src rv" style="--i:6">Fontes: treino/treinar.py, treino/dados.py, modelos/unet_v1/best.pt (época 25), RELATORIO.md.</p>
+</div></section>
+
+<!-- E1 -->
+<section class="s" aria-label="Treino passo a passo"><div class="in">
+<p class="eb rv">★ O treino como uma aula</p>
+<h2 class="rv" style="--i:1">Um passo de treino, <span class="mk">do exercício à correção</span></h2>
+<div class="pl rv" style="--i:2"><button class="btn" type="button" id="tplay">▶ Rodar o ciclo de treino</button><span class="cnt" id="tcnt"></span></div>
+<div class="g g4" id="tcards">
+<div class="c rv" style="--i:2"><h3>1. Exercício</h3><p>Sorteia 16 trechos de 3 s do CETUC. Em cada um soma um ruído novo (tipo e SNR sorteados). O aluno recebe a foto suja.</p></div>
+<div class="c rv" style="--i:3"><h3>2. Chute</h3><p>A rede, com os botões internos (pesos) que tem agora, calcula a máscara e aplica: sai uma foto "limpa" por ela.</p></div>
+<div class="c rv" style="--i:4"><h3>3. Nota</h3><p>Compara com o gabarito (a foto limpa) e calcula a <b>perda</b>: um número que diz o tamanho do erro. Quanto menor, melhor.</p></div>
+<div class="c rv" style="--i:5"><h3>4. Correção</h3><p>O <b>gradiente</b> diz, para cada um dos 1,9 milhão de pesos, "gire um pouquinho para lá que o erro diminui". O otimizador (AdamW) gira.</p></div>
+</div>
+<div class="g g2">
+<div class="c rv" style="--i:6"><h3>📏 Quanto é "um pouquinho"?</h3><p>É a <b>taxa de aprendizado</b> (até 0,001). Grande demais, o aluno "pula" a resposta certa; pequena demais, demora uma eternidade. O OneCycle começa devagar, acelera e desacelera no fim, como aquecimento e alongamento.</p></div>
+<div class="c rv" style="--i:7"><h3>🔁 Época, validação, melhor modelo</h3><p>250 passos = <b>1 época</b>. Ao fim de cada uma, faz uma <b>prova</b> com 400 trechos de locutores que ela nunca usou para treinar. Guarda a versão com a melhor prova: foi a da <b>época 25</b>.</p><p>Como o ruído é sorteado de novo a cada passo, ela nunca vê o mesmo exercício duas vezes: não dá para <b>decorar</b>, só para <b>aprender</b>.</p></div>
+</div>
+<div class="c bad rv" style="--i:8"><p>⚠️ O ponto mais importante: o gabarito é <b>a foto limpa</b>, não a frase escrita. O aluno foi treinado para <b>deixar a foto parecida com a limpa</b>. Ninguém nunca lhe disse "o Whisper precisa do 's' de escolas". É por isso que ele pode tirar nota boa e ainda assim atrapalhar o Whisper.</p></div>
+</div></section>
+
+<!-- 11 -->
+<!-- N8 -->
+<section class="s" aria-label="Brincando com a perda"><div class="in">
+<p class="eb rv">★ Animação: a perda em números</p>
+<h2 class="rv" style="--i:1">Mexa na máscara e veja <span class="mk">o erro subir ou cair</span></h2>
+<p class="lead rv" style="--i:2">Três pontos da foto (os mesmos da tabela da máscara). Para cada um, o limpo é o gabarito. A perda compara <code>máscara × ruidoso</code> com o limpo em duas escalas. Valores didáticos.</p>
+<div class="c rv" style="--i:3"><div style="overflow-x:auto"><table><thead><tr><th>Ponto</th><th class="n">Ruidoso</th><th class="n">Limpo</th><th>Máscara</th><th class="n">Resultado</th><th class="n">Erro em dB (÷40)</th><th class="n">Erro em mag.^0,3</th></tr></thead><tbody id="lsBody"></tbody></table></div>
+<div class="pl" style="margin-top:.6rem"><button class="btn" type="button" id="lsIdeal">Pôr a máscara ideal</button><button class="btn" type="button" id="lsReset">Voltar ao exemplo</button><span class="cnt" id="lsTot"></span></div></div>
+<p class="cap rv" style="--i:4" id="lsCap" aria-live="polite"></p>
+<div class="g g2">
+<div class="box one rv" style="--i:5"><b>O que observar</b><p>A máscara <b>ideal</b> é <code>limpo ÷ ruidoso</code> (ponto A: 0,78 ÷ 0,80 ≈ 0,98; B: 0,01 ÷ 0,30 ≈ 0,03; C: 0,30 ÷ 0,35 ≈ 0,86). Com ela, o erro vai a quase zero.</p><p>No exemplo inicial, o ponto <b>C</b> (consoante fraca com babble) está com a máscara 0,10: é <b>o maior erro</b>. Treinar é empurrar milhões de botões, devagar, para perto desses valores ideais.</p></div>
+<div class="box warn rv" style="--i:6"><b>Ponto de atenção</b><p>A perda só pergunta "quão parecido com o limpo?". Ela <b>não sabe</b> se o Whisper ainda consegue entender a palavra. Por isso os erros da U-Net podem ser pequenos na perda e grandes na transcrição.</p></div>
+</div>
+<p class="src rv" style="--i:7">As duas parcelas (dB e magnitude^0,3) são as descritas no slide de treino; aqui aparecem separadas, sem pesos, só para ver o efeito.</p>
+</div></section>
+
+<!-- N9 -->
+<section class="s" aria-label="Taxa de aprendizado"><div class="in">
+<p class="eb rv">★ Animação: descendo o vale do erro</p>
+<h2 class="rv" style="--i:1">Taxa de aprendizado: <span class="mk">o tamanho do passo</span></h2>
+<p class="lead rv" style="--i:2">Imagine um único peso. O erro forma um vale e a melhor posição é o fundo (w = 3). A cada passo, o gradiente aponta a descida e a taxa decide <b>quanto andar</b>.</p>
+<div class="c rv" style="--i:3;padding:.5rem"><svg id="lrSvg" viewBox="0 0 600 240" style="width:100%;height:auto;max-height:38vh;display:block" role="img" aria-label="Curva do erro em função de um peso, com uma bolinha descendo"></svg></div>
+<div class="rng rv" style="--i:4"><label>taxa de aprendizado <input type="range" id="lrR" min="0.05" max="1.15" step="0.05" value="0.15" aria-label="Taxa de aprendizado"> <b id="lrV"></b></label>
+<button class="btn" type="button" id="lrStep">Dar um passo</button><button class="btn" type="button" id="lrPlay">▶ Rodar 15 passos</button><button class="btn" type="button" id="lrReset">Reiniciar</button></div>
+<p class="cap rv" style="--i:5" id="lrCap" aria-live="polite"></p>
+<div class="g g3">
+<div class="box tip rv" style="--i:6"><b>Pequena (0,05 a 0,3)</b><p>Desce suave e certeira, mas leva muitos passos.</p></div>
+<div class="box one rv" style="--i:7"><b>Média (≈ 0,5)</b><p>Neste vale perfeito, chega ao fundo num passo só. Na rede real o vale é bem mais complicado.</p></div>
+<div class="box warn rv" style="--i:8"><b>Grande (≥ 1)</b><p>Passa do ponto, pula de um lado para o outro e, acima de 1, o erro <b>explode</b>.</p></div>
+</div>
+<div class="box ana rv" style="--i:9"><b>Analogia + o que o projeto usa</b><p>É descer uma ladeira no escuro: passo pequeno demora, passo grande te joga para o outro lado do vale. O treino usa o <b>OneCycle</b> (começa devagar, acelera até 0,001 e desacelera no fim) com o otimizador AdamW. A conta real tem 1,9 milhão de "pesos" ao mesmo tempo, mas a ideia é a mesma desta bolinha.</p></div>
+</div></section>
+
+<section class="s" aria-label="Resultados"><div class="in">
+<p class="eb rv">10 · O que ela fez no projeto</p>
+<h2 class="rv" style="--i:1">Ótima para o sinal, <span class="mk">ruim para o Whisper</span></h2>
+<div class="g g3">
+<div class="c ok rv" style="--i:2"><h3>Sinal <span class="tag t-f">FEITO</span></h3><p>Ruído branco 0 dB (35 falas): SNR <b>0 → 10,4 dB</b>, STOI <b>0,572 → 0,704</b>. Melhor técnica em qualidade com ruído forte.</p><p>Babble 0 dB (teste): STOI <b>0,55 → 0,61</b>.</p></div>
+<div class="c bad rv" style="--i:3"><h3>Reconhecimento <span class="tag t-f">FEITO</span></h3><p>laps_test, babble 0 dB, 500 falas: WER <b>54,8% → 70,7%</b> (+15,9 pontos, IC excluindo zero). Também piorou no branco 0 dB: 33,1% → 40,9%.</p></div>
+<div class="c bad rv" style="--i:4"><h3>O mecanismo <span class="tag t-f">FEITO</span></h3><p>Remoções (palavras que somem) no babble 0 dB: sem filtro <b>11,9</b>, U-Net <b>18,1</b>, mistura <b>9,4</b>. No espectrograma de exemplo, a U-Net abre uma faixa apagada entre 4 e 5 kHz.</p></div>
+</div>
+<div class="c rv" style="--i:5"><h3>Por que isso acontece? <span class="tag t-h">HIPÓTESES</span></h3><ol>
+<li><b>Babble é fala.</b> Ruído e voz ocupam as mesmas frequências; ao apagar o ruído, a máscara apaga pedaços da voz.</li>
+<li><b>Artefatos.</b> Fala "esburacada" e ruído musical que o Whisper não viu no treino dele.</li>
+<li><b>O Whisper já é robusto.</b> Foi treinado com muito áudio ruidoso e separa a fala do ruído melhor que uma máscara que só atenua.</li>
+<li><b>A perda mira o limpo</b>, não a transcrição (slide anterior).</li></ol></div>
+<p class="src rv" style="--i:6">Fontes: RELATORIO.md (qualidade), docs/resultados/test_v2/resumo_babble.csv e qualidade_resumo.csv, CONTEXTO_MESTRE (S/D/I).</p>
+</div></section>
+
+<!-- F1 -->
+<section class="s" aria-label="Analogia da carta"><div class="in">
+<p class="eb rv">★ Analogia para o resultado</p>
+<h2 class="rv" style="--i:1">A carta manchada e <span class="mk">o revisor caprichoso demais</span></h2>
+<div class="g g3">
+<div class="c rv" style="--i:2"><h3>✉️ A carta</h3><p>Uma carta escrita à mão caiu no café: tem manchas por todo lado (o ruído). Algumas manchas são de <b>outra carta com letra parecida</b> que estava embaixo (o babble).</p></div>
+<div class="c rv" style="--i:3"><h3>🧽 O revisor (U-Net)</h3><p>Passa corretivo em tudo que parece mancha. A carta fica <b>muito mais limpa</b> (STOI e SNR sobem). Mas, onde a mancha era de letra parecida, ele apagou <b>letras de verdade</b> junto.</p></div>
+<div class="c rv" style="--i:4"><h3>👓 O leitor (Whisper)</h3><p>É um leitor experiente, acostumado a ler cartas manchadas: ele "lê através" das manchas. Mas letra apagada com corretivo ele <b>não tem como ler</b>. Resultado: erra mais na carta "limpa" do que na suja.</p></div>
+</div>
+<div class="g g2">
+<div class="c ok rv" style="--i:5"><h3>🪟 A mistura</h3><p>É como sobrepor <b>a carta original numa folha transparente</b> por cima da revisada. As manchas ficam mais fracas (metade), e onde o revisor apagou uma letra, ela volta a aparecer, mais clara. O leitor agora tem as duas coisas: menos manchas e todas as letras.</p></div>
+<div class="c rv" style="--i:6"><h3>Ligando aos números</h3><p>"Letras apagadas" = <b>remoções</b> no WER. No babble 0 dB: sem filtro 11,9, U-Net 18,1, mistura 9,4 (% das palavras). <span class="tag t-f">FEITO</span></p><p>"O leitor lê através das manchas" é uma <b>hipótese</b>: o Whisper foi treinado com muito áudio ruidoso. <span class="tag t-h">HIPÓTESE</span></p></div>
+</div>
+</div></section>
+
+<!-- 12 -->
+<section class="s" aria-label="Mistura"><div class="in">
+<p class="eb rv">11 · Por que a mistura funciona</p>
+<h2 class="rv" style="--i:1">Metade U-Net + metade original <span class="mk">devolve o que foi apagado</span></h2>
+<div class="g g2">
+<div class="c rv" style="--i:2"><h3>Lembra da sigmoide?</h3><p>A U-Net só atenua: onde a máscara errou para 0, a fala some. Somando <b>0,5 × U-Net + 0,5 × original</b> (na forma de onda), cada ponto apagado volta com pelo menos metade da energia original, e o ruído ainda cai pela metade onde a rede acertou.</p></div>
+<div class="c ok rv" style="--i:3"><h3>Resultado <span class="tag t-f">FEITO</span></h3><p>Babble 0 dB: <b>54,8% → 50,5%</b>. Melhorou em todas as condições de branco e babble ≤ 10 dB, com IC excluindo zero. λ = 0,5 escolhido no laps_dev, antes de abrir o teste.</p><p>Mesma ideia do <i>observation adding</i> usado por Wang, Zhao e Qian (2025).</p></div>
+</div>
+<div class="bigq rv" style="--i:4">"A U-Net aprende uma máscara que deixa o som parecido com o limpo. Só que, para o Whisper, apagar um pedaço da fala custa mais do que deixar ruído. Por isso a rede melhora o sinal e piora a transcrição, e devolver metade do original corrige isso."</div>
+</div></section>
+
+<!-- 13 -->
+<!-- N10 -->
+<section class="s" aria-label="Quiz rápido"><div class="in" style="gap:.7rem">
+<p class="eb rv">★ Teste-se</p>
+<h2 class="rv" style="--i:1">Quiz rápido: <span class="mk">você entendeu a U-Net?</span></h2>
+<p class="cnt rv" style="--i:2" id="qzScore"></p>
+<div class="g g2" id="qzWrap">
+<div class="c qz rv" style="--i:2" data-ok="1"><b>1. O que a U-Net devolve?</b>
+<button class="qo" type="button">Uma transcrição em texto</button><button class="qo" type="button">Uma máscara de 0 a 1 do mesmo tamanho da entrada</button><button class="qo" type="button">A fase do áudio limpo</button><button class="qo" type="button">A probabilidade de cada palavra</button>
+<div class="fb">Uma máscara: um "botão de volume" por ponto. O texto é trabalho do Whisper.</div></div>
+<div class="c qz rv" style="--i:3" data-ok="2"><b>2. Por que o tamanho é completado até múltiplo de 16?</b>
+<button class="qo" type="button">Para o Whisper aceitar o áudio</button><button class="qo" type="button">Porque 16 kHz é a taxa de amostragem</button><button class="qo" type="button">A rede divide por 2 quatro vezes (2⁴ = 16) e as divisões precisam fechar</button><button class="qo" type="button">Para o ruído ficar uniforme</button>
+<div class="fb">Quatro max-pools seguidos exigem altura e largura divisíveis por 16.</div></div>
+<div class="c qz rv" style="--i:4" data-ok="0"><b>3. Para que servem as conexões de atalho?</b>
+<button class="qo" type="button">Devolver ao decodificador o detalhe fino perdido na descida</button><button class="qo" type="button">Acelerar o treino pulando camadas</button><button class="qo" type="button">Aumentar o volume da fala</button><button class="qo" type="button">Gerar ruído novo</button>
+<div class="fb">O atalho junta "o que é" (contexto do fundo) com "onde exatamente" (detalhe).</div></div>
+<div class="c qz rv" style="--i:5" data-ok="3"><b>4. Por que a sigmoide na saída é importante?</b>
+<button class="qo" type="button">Deixa a rede mais rápida</button><button class="qo" type="button">Remove a fase</button><button class="qo" type="button">Faz a rede gerar fala nova</button><button class="qo" type="button">Limita a máscara a 0–1: a rede só consegue atenuar, nunca amplificar</button>
+<div class="fb">Consequência: o que a máscara apagar por engano não volta.</div></div>
+<div class="c qz rv" style="--i:6" data-ok="1"><b>5. Na mistura 0,5 × U-Net + 0,5 × original, qual é o menor "botão efetivo" de um ponto?</b>
+<button class="qo" type="button">0</button><button class="qo" type="button">0,5</button><button class="qo" type="button">0,25</button><button class="qo" type="button">1</button>
+<div class="fb">Botão efetivo = 0,5 × m + 0,5. Mesmo com m = 0, sobra 0,5: nada é apagado.</div></div>
+<div class="c qz rv" style="--i:7" data-ok="0"><b>6. Qual é o "gabarito" do treino?</b>
+<button class="qo" type="button">O espectrograma limpo (a rede aprende a parecer com ele)</button><button class="qo" type="button">A frase escrita</button><button class="qo" type="button">A nota do Whisper</button><button class="qo" type="button">O ruído puro</button>
+<div class="fb">Ninguém pede à U-Net que o Whisper acerte: por isso ela pode limpar o sinal e piorar a transcrição.</div></div>
+<div class="c qz rv" style="--i:8" data-ok="2"><b>7. Qual parte concentra mais parâmetros?</b>
+<button class="qo" type="button">A saída (conv 1×1)</button><button class="qo" type="button">O codificador</button><button class="qo" type="button">O fundo (46%)</button><button class="qo" type="button">O decodificador</button>
+<div class="fb">O fundo tem 256 canais: 885.760 dos 1.942.289 parâmetros.</div></div>
+</div>
+</div></section>
+
+<!-- N11 -->
+<section class="s" aria-label="Revisão final"><div class="in" style="gap:.8rem">
+<p class="eb rv">★ Revisão</p>
+<h2 class="rv" style="--i:1">A U-Net em <span class="mk">uma página</span></h2>
+<div class="pipe rv" style="--i:2"><span class="st">Áudio<br>ruidoso</span><span class="ar">→</span><span class="st">STFT<br>magnitude + fase</span><span class="ar">→</span><span class="st">dB<br>normalizado</span><span class="ar">→</span><span class="st">U-Net<br>máscara 0–1</span><span class="ar">→</span><span class="st">× máscara<br>+ fase original</span><span class="ar">→</span><span class="st">ISTFT<br>→ Whisper</span></div>
+<div class="g g2">
+<div class="c rv" style="--i:3"><h3>Números para lembrar</h3><div style="overflow-x:auto"><table><tbody>
+<tr><td>STFT</td><td>janela 512 (32 ms), passo 128 (8 ms)</td></tr>
+<tr><td>Trecho de 3 s</td><td>257 × 376 → completado para 272 × 384</td></tr>
+<tr><td>Níveis (canais)</td><td>16 · 32 · 64 · 128 · fundo 256</td></tr>
+<tr><td>Parâmetros</td><td>1.942.289 (fundo: 46%)</td></tr>
+<tr><td>Treino</td><td>CETUC, 11,3 h, 8 locutores; CPU; época 25</td></tr>
+<tr><td>Custo</td><td>0,008 s por s de áudio (Whisper small: 0,150)</td></tr>
+<tr><td>Babble 0 dB</td><td>WER 54,8% → U-Net 70,7% → mistura 50,5%</td></tr></tbody></table></div></div>
+<div class="g" style="align-content:start">
+<div class="box one rv" style="--i:4"><b>Ideia central</b><p>Imagem de entrada → <b>um botão de 0 a 1 por ponto</b>. A rede desce resumindo o contexto, sobe reconstruindo e usa atalhos para não perder o detalhe.</p></div>
+<div class="box warn rv" style="--i:5"><b>Erros comuns</b><ul><li>Achar que a U-Net gera som novo (ela só atenua).</li><li>Achar que ela mexe na fase (a fase é a do ruidoso).</li><li>Achar que limpar o sinal garante transcrição melhor.</li><li>Dizer que o marrom é "não visto": ele entrou no treino.</li></ul></div>
+<div class="box tip rv" style="--i:6"><b>Fio condutor</b><p>Espectrograma = foto do som → máscara = mesa de som → treino = aluno com gabarito → mistura = papel transparente que devolve o que foi apagado.</p></div>
+</div></div>
+</div></section>
+
+<section class="s" aria-label="Para apresentar"><div class="in">
+<p class="eb rv">12 · Para a apresentação</p>
+<h2 class="rv" style="--i:1">Roteiro de 40 segundos <span class="mk">e perguntas prováveis</span></h2>
+<div class="c rv" style="--i:2"><h3>🎤 Roteiro</h3><ol>
+<li>"Transformamos o áudio em espectrograma, uma imagem de tempo × frequência."</li>
+<li>"A U-Net olha essa imagem e decide, ponto a ponto, quanto manter: é uma máscara de 0 a 1."</li>
+<li>"Ela desce resumindo o contexto e sobe reconstruindo, com atalhos que preservam o detalhe."</li>
+<li>"Treinamos 1,9 milhão de parâmetros em CPU para deixar a fala parecida com a limpa."</li>
+<li>"Ela limpa o sinal, mas apaga pedaços da fala, e o Whisper erra mais. A mistura devolve esses pedaços."</li></ol></div>
+<div class="g g2">
+<div class="c rv" style="--i:3"><h3>❓ "Por que não treinar com a perda do Whisper?"</h3><p>Seria o caminho (o módulo de supressão de distorção do 054 faz algo parecido), mas exige propagar o gradiente pelo Whisper: caro em CPU. Ficou em trabalhos futuros.</p></div>
+<div class="c rv" style="--i:4"><h3>❓ "Por que manter a fase ruidosa?"</h3><p>Simplicidade e custo: a rede só prevê magnitude. É uma limitação declarada no relatório: qualquer método que só edita a magnitude fica limitado por ela.</p></div>
+<div class="c rv" style="--i:5"><h3>❓ "A rede é pequena demais?"</h3><p>Pode ser (11,3 h, 8 locutores). Mas ela já é a melhor em SNR/STOI; o problema medido é o que ela apaga, não o quanto limpa.</p></div>
+<div class="c rv" style="--i:6"><h3>❓ "Por que U-Net e não outra?"</h3><p>Funciona bem em imagens pequenas com pouco dado, tem saída do mesmo tamanho da entrada (perfeito para máscara) e roda rápido em CPU.</p></div>
+</div>
+</div></section>
+
+<div class="idx" id="idx" hidden role="navigation" aria-label="Índice dos slides"></div>
+<nav class="bar" aria-label="Navegação"><button class="btn" id="idxBtn" type="button" aria-label="Índice dos slides">☰</button><button class="btn" id="themeBtn" type="button" aria-label="Alternar tema claro e escuro">☀️</button><button class="btn" id="prev" type="button" aria-label="Slide anterior">←</button><div class="pg"><b id="pg"></b></div><span id="cnt"></span><button class="btn" id="next" type="button" aria-label="Próximo slide">→</button></nav>
+
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)};
+/* navegação */
+var S=[].slice.call(document.querySelectorAll(".s")),cur=0;
+function go(i){i=Math.max(0,Math.min(S.length-1,i));S.forEach(function(s,k){s.classList.toggle("on",k===i);s.classList.toggle("past",k<i);s.setAttribute("aria-hidden",k!==i)});cur=i;$("pg").style.width=((i+1)/S.length*100)+"%";$("cnt").textContent=(i+1)+" / "+S.length;try{history.replaceState(null,"","#"+(i+1))}catch(e){}}
+$("prev").onclick=function(){go(cur-1)};$("next").onclick=function(){go(cur+1)};
+document.addEventListener("keydown",function(e){if(e.target.closest&&e.target.closest("button")&&(e.key===" "||e.key==="Enter"))return;
+if(e.key==="ArrowRight"||e.key==="PageDown"||e.key===" "){e.preventDefault();go(cur+1)}else if(e.key==="ArrowLeft"||e.key==="PageUp"){e.preventDefault();go(cur-1)}else if(e.key==="Home")go(0);else if(e.key==="End")go(S.length-1)});
+var h=parseInt((location.hash||"").slice(1),10);go(h>0?h-1:0);
+
+/* fluxo */
+var F=[["Áudio ruidoso","fala + ruído","Fala do LapsBM com ruído somado. Antes de tudo: remove o DC e normaliza o pico para 0,9 (o mesmo que no treino).",0],
+["STFT","|X| e fase","Janela de 512 amostras (32 ms), passo de 128 (8 ms). Separa a magnitude |X| (quanto de energia) da fase (o 'alinhamento' das ondas). A fase é guardada.",0],
+["dB normalizado","imagem 1 canal","feature = (20·log10(|X|+1e-5) + 20) / 40. Vira uma imagem de 257 frequências × N quadros.",0],
+["U-Net","prevê a máscara","A rede recebe a imagem e devolve outra do mesmo tamanho, com valores entre 0 e 1 (sigmoide): a máscara.",1],
+["× máscara","|X̂| = m · |X|","Multiplica a magnitude ruidosa pela máscara, ponto a ponto. Onde m≈1 passa; onde m≈0 é apagado.",0],
+["ISTFT","fase original","Volta para forma de onda usando |X̂| com a fase do áudio ruidoso. Desfaz a normalização de volume.",0],
+["Whisper","texto","O áudio realçado vai para o Whisper small. Na rota 'mistura', antes disso soma-se 0,5 × este áudio + 0,5 × o original.",0]];
+var fl=$("flow");
+F.forEach(function(p,i){if(i){var a=document.createElement("span");a.className="ar";a.textContent="→";a.setAttribute("aria-hidden","true");fl.appendChild(a)}
+var b=document.createElement("button");b.type="button";b.className="st"+(p[3]?" u":"");b.innerHTML="<b></b><span></span>";b.querySelector("b").textContent=p[0];b.querySelector("span").textContent=p[1];
+b.onclick=function(){[].forEach.call(fl.querySelectorAll(".st"),function(x){x.classList.remove("sel")});b.classList.add("sel");$("fcap").textContent=p[0]+": "+p[2]};fl.appendChild(b)});
+fl.querySelectorAll(".st")[3].click();
+
+/* máscara: espectrograma sintético */
+var W=96,H=64,seed=7;function rnd(){seed=(seed*16807)%2147483647;return (seed-1)/2147483646}
+var C=new Float32Array(W*H),N=new Float32Array(W*H);
+var syl=[[6,26,9],[32,52,7],[60,88,8]];
+for(var t=0;t<W;t++){var on=0,f0=0,env=0;syl.forEach(function(s){if(t>=s[0]&&t<s[1]){on=1;var u=(t-s[0])/(s[1]-s[0]);env=Math.sin(Math.PI*u);f0=s[2]+2*Math.sin(u*3)}});
+for(var f=0;f<H;f++){var v=0;if(on){for(var k=1;k*f0<H;k++){var d=f-k*f0;var form=Math.exp(-Math.pow((f-14)/7,2))+.7*Math.exp(-Math.pow((f-34)/8,2))+.4*Math.exp(-Math.pow((f-50)/6,2));v+=Math.exp(-d*d/1.2)*(.25+form)/Math.sqrt(k)}v*=env}
+C[f*W+t]=v;N[f*W+t]=.35*Math.pow(rnd(),2)+.12*(1+Math.sin(t*.7+f*.3))*rnd()}}
+function cmap(x){x=Math.max(0,Math.min(1,x));var r=Math.min(255,40+x*560),g=Math.max(0,Math.min(255,(x-.35)*420)),b=Math.max(0,Math.min(255,90+x*260-x*x*330));return [r|0,g|0,b|0]}
+function draw(id,arr,isMask){var cv=$(id),cx=cv.getContext("2d"),im=cx.createImageData(W,H);for(var f=0;f<H;f++)for(var t=0;t<W;t++){var v=arr[f*W+t],i=((H-1-f)*W+t)*4,c;
+if(isMask){var g=Math.round(255*v);c=[g,g,g]}else{var db=20*Math.log10(v+1e-3);c=cmap((db+40)/44)}im.data[i]=c[0];im.data[i+1]=c[1];im.data[i+2]=c[2];im.data[i+3]=255}cx.putImageData(im,0,0)}
+var Y=new Float32Array(W*H);for(var i=0;i<W*H;i++)Y[i]=Math.sqrt(C[i]*C[i]+N[i]*N[i]);
+var TX={um:"Sem máscara: resultado = ruidoso. Todo o ruído continua, mas nada da fala é perdido.",
+boa:"Máscara boa (próxima da ideal): ~1 onde a fala domina, ~0 onde só há ruído. É o que o treino tenta ensinar à rede.",
+agr:"Máscara agressiva: limpa muito o fundo, mas corta harmônicos fracos e uma faixa inteira (como a faixa de 4–5 kHz vista no projeto). Parece mais limpo; o Whisper perde pistas."};
+var RM=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+var Mcur=new Float32Array(W*H).fill(1),mAnim=0;
+function render(M){var R=new Float32Array(W*H);for(var i=0;i<W*H;i++)R[i]=M[i]*Y[i];draw("cvM",M,1);draw("cvR",R)}
+function setM(k){var T=new Float32Array(W*H);for(var i=0;i<W*H;i++){var c2=C[i]*C[i],n2=N[i]*N[i],m;
+if(k==="um")m=1;else if(k==="boa")m=c2/(c2+n2+1e-9);else{var f=Math.floor(i/W);m=c2/(c2+n2+1e-9)>.7?1:0;if(f>=40&&f<46)m=0}T[i]=m}
+[].forEach.call($("msel").children,function(b){b.setAttribute("aria-pressed",b.dataset.m===k)});$("mcap").textContent=TX[k];
+var A=Mcur.slice(),t0=performance.now(),id=++mAnim,D=RM?0:900;
+(function st(now){var u=D?Math.min(1,(now-t0)/D):1;u=u*u*(3-2*u);for(var i=0;i<W*H;i++)Mcur[i]=A[i]+(T[i]-A[i])*u;render(Mcur);if(u<1&&id===mAnim)requestAnimationFrame(st)})(t0)}
+draw("cvN",Y);draw("cvC",C);[].forEach.call($("msel").children,function(b){b.onclick=function(){setM(b.dataset.m)}});setM("boa");
+
+/* diagrama U */
+var NS="http://www.w3.org/2000/svg",sv=$("usvg");
+function el(n,a,p){var e=document.createElementNS(NS,n);for(var k in a)e.setAttribute(k,a[k]);(p||sv).appendChild(e);return e}
+var defs=el("defs",{});var mk=el("marker",{id:"ah",viewBox:"0 0 10 10",refX:"9",refY:"5",markerWidth:"7",markerHeight:"7",orient:"auto-start-reverse"},defs);el("path",{d:"M0,0 L10,5 L0,10 z",fill:"var(--mut)"},mk);
+var lv=[{c:16,s:"272×384",y:20,h:70},{c:32,s:"136×192",y:110,h:56},{c:64,s:"68×96",y:190,h:44},{c:128,s:"34×48",y:262,h:34}];
+function w(c){return 74+Math.log2(c)*8}
+var info={};
+function node(id,x,y,ww,hh,col,l1,l2,txt){var g=el("g",{"class":"nd",tabindex:"0",role:"button","aria-label":l1+" "+l2});el("rect",{x:x,y:y,width:ww,height:hh,rx:6,fill:col,stroke:"var(--bd)","stroke-width":1.5},g);
+var t=el("text",{x:x+ww/2,y:y+hh/2-2,"text-anchor":"middle",fill:"#e8edf8","font-size":"13","font-weight":"700"},g);t.textContent=l1;
+var t2=el("text",{x:x+ww/2,y:y+hh/2+13,"text-anchor":"middle",fill:"#cdd8ee","font-size":"10.5"},g);t2.textContent=l2;
+info[id]=txt;function pick(){[].forEach.call(sv.querySelectorAll(".nd"),function(n){n.classList.remove("sel")});g.classList.add("sel");$("ucap").textContent=txt}
+g.addEventListener("click",pick);g.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();pick()}});return {x:x,y:y,w:ww,h:hh,pick:pick,g:g}}
+var L=[],R=[],enc=["Nível 1 do codificador: recebe a imagem (1 canal) e produz 16 mapas de 272×384. Detecta padrões finos: harmônicos, bordas de sílabas. Guarda uma cópia para o atalho.","Nível 2: 32 canais em 136×192 (após max-pool 2×2). Cada ponto já resume 62 Hz × 16 ms.","Nível 3: 64 canais em 68×96. Começa a ver formantes e trechos de sílaba.","Nível 4: 128 canais em 34×48. Cada ponto resume 250 Hz × 64 ms."];
+var dec=["Decodificador nível 1: junta o que veio de baixo com o atalho do nível 1 (16+16 canais) e devolve 16 canais em 272×384: é aqui que o detalhe fino volta.","Decodificador nível 2: 32+32 canais → 32, em 136×192.","Decodificador nível 3: 64+64 canais → 64, em 68×96.","Decodificador nível 4: sobe do fundo (convolução transposta 2×2) para 34×48 e junta com o atalho do nível 4 (128+128 → 128)."];
+lv.forEach(function(v,i){var ww=w(v.c);L.push(node("e"+i,150-ww/2+i*45,v.y,ww,v.h,"#1f4f7a","Cod. "+(i+1),v.c+" canais · "+v.s,enc[i]));R.push(node("d"+i,750-ww/2-i*45,v.y,ww,v.h,"#5a3a7a","Dec. "+(i+1),v.c+" canais · "+v.s,dec[i]))});
+var fw=w(256),fundo=node("f",450-fw/2,322,fw,42,"#7a4a12","Fundo","256 canais · 17×24","Fundo (gargalo): 256 canais numa imagem de 17×24. Cada ponto é um bloco de 500 Hz × 128 ms e enxerga ~1 s de contexto: a rede vê sílabas inteiras e o padrão do ruído. Tem 46% dos parâmetros.");
+var inp=node("in",6,20,70,70,"#2b3654","Entrada","1 canal","Entrada: espectrograma em dB normalizado, 1 canal, 257×N, completado até 272×384.");
+var out=node("out",810,20,74,70,"#1d6a47","Máscara","1 canal · 0..1","Saída: convolução 1×1 (16 canais → 1) seguida de sigmoide. Resultado: uma máscara de 0 a 1 do mesmo tamanho da entrada.");
+function line(x1,y1,x2,y2,dash,col){var a={x1:x1,y1:y1,x2:x2,y2:y2,stroke:col||"var(--mut)","stroke-width":2,"marker-end":"url(#ah)"};if(dash)a["class"]="skip";return el("line",a)}
+line(inp.x+inp.w,55,L[0].x-2,55);line(R[0].x+R[0].w,55,out.x-2,55);
+var SK=[];
+for(var i=0;i<4;i++){var a=L[i],b=(i<3?L[i+1]:fundo);line(a.x+a.w/2,a.y+a.h,b.x+(i<3?b.w/2:12),b.y-2);
+var c=R[i],d=(i<3?R[i+1]:fundo);line(d.x+(i<3?d.w/2:d.w-12),d.y,c.x+c.w/2,c.y+c.h+2);
+SK.push(line(a.x+a.w+2,a.y+a.h/2,c.x-4,c.y+c.h/2,1,"var(--cy)"))}
+var lg=[["var(--mut)","↓ max-pool 2×2 (reduz pela metade)  ·  ↑ conv. transposta 2×2 (dobra)",395],["var(--cy)","- - atalho: cópia + concatenação",415]];
+lg.forEach(function(l){var t=el("text",{x:450,y:l[2],"text-anchor":"middle",fill:l[0],"font-size":"12"});t.textContent=l[1]});
+fundo.pick();
+
+/* convolução passo a passo */
+var K=[[-1,-1,-1],[2,2,2],[-1,-1,-1]];
+var P={harm:[[0.2,0.2,0.2],[0.9,0.9,0.9],[0.2,0.2,0.2]],ruido:[[0.6,0.2,0.5],[0.3,0.4,0.2],[0.5,0.3,0.6]],sil:[[0.1,0.1,0.1],[0.1,0.1,0.1],[0.1,0.1,0.1]]};
+var PT={harm:"Harmônico: a linha do meio é clara e as de cima e de baixo escuras. O carimbo dá +2 para o meio e −1 para as bordas, então a soma fica alta. Detector disparou.",
+ruido:"Ruído: manchas sem direção. Os positivos e negativos quase se cancelam e a soma fica negativa. Depois da LeakyReLU, vira quase zero: 'não achei listra aqui'.",
+sil:"Silêncio: tudo igual e fraco. Os pesos do carimbo somam zero (−3 + 6 − 3), então uma região uniforme dá exatamente 0."};
+function f2(x){return (Math.round(x*100)/100).toFixed(2).replace(".",",").replace(/^-0,00$/,"0,00")}
+function grid(t,m,hl){var h='<div class="c"><h3>'+t+'</h3><table>';m.forEach(function(r){h+="<tr>"+r.map(function(v){var bg=hl?"background:rgba(110,168,255,"+Math.max(0,Math.min(1,v))*.6+")":"";return '<td class="n" style="'+bg+'">'+f2(v)+"</td>"}).join("")+"</tr>"});return h+"</table></div>"}
+function setP(k){var p=P[k],prod=p.map(function(r,i){return r.map(function(v,j){return v*K[i][j]})}),s=0;prod.forEach(function(r){r.forEach(function(v){s+=v})});
+var lr=s>0?s:0.1*s;
+$("conv").innerHTML=grid("Pedaço da foto (dB norm.)",p,1)+grid("× Carimbo (pesos)",K)+grid("= Produto casa a casa",prod);
+$("ccap").textContent="Soma = "+f2(s)+"  →  depois da LeakyReLU: "+f2(lr)+".  "+PT[k];
+[].forEach.call($("csel").children,function(b){b.setAttribute("aria-pressed",b.dataset.p===k)})}
+[].forEach.call($("csel").children,function(b){b.onclick=function(){setP(b.dataset.p)}});setP("harm");
+
+/* ===== animações ===== */
+function visivel(e){var s=e.closest(".s");return s&&s.classList.contains("on")}
+/* player genérico: passos com intervalo, botão alterna play/pausa */
+function player(btn,steps,ms,onStep,labels){var tm=null,i=-1;
+function stop(){clearInterval(tm);tm=null;btn.textContent=labels[0]}
+function tick(){if(!visivel(btn)){stop();return}i++;if(i>=steps){i=-1;stop();return}onStep(i)}
+btn.onclick=function(){if(tm){stop();return}btn.textContent=labels[1];if(i<0)i=-1;tick();tm=setInterval(tick,ms)};return {stop:stop}}
+
+/* fluxo */
+var fst=fl.querySelectorAll(".st");
+player($("fplay"),fst.length,1800,function(i){fst[i].click()},["▶ Percorrer o caminho","⏸ Pausar"]);
+
+/* dados passando pela U */
+var seq=[[inp,"Entrada: a foto do som entra com 1 canal, 272×384."],[L[0],"Cod. 1: 16 carimbos varrem a foto. Uma cópia vai para o atalho (linha tracejada)."],[L[1],"Max-pool: a imagem cai para 136×192. Cod. 2 usa 32 carimbos."],[L[2],"Cai para 68×96. Cod. 3: 64 canais, já enxerga formantes."],[L[3],"Cai para 34×48. Cod. 4: 128 canais."],[fundo,"Fundo: 17×24 com 256 canais. Cada ponto é um bloco de 500 Hz × 128 ms e enxerga ~1 s de contexto: a rede 'entende' sílabas e o ruído."],
+[R[3],"Sobe para 34×48 e cola o atalho do nível 4 (128+128 canais)."],[R[2],"Sobe para 68×96 e cola o atalho do nível 3."],[R[1],"Sobe para 136×192 e cola o atalho do nível 2."],[R[0],"Sobe para 272×384 e cola o atalho do nível 1: o detalhe fino volta."],[out,"Saída: conv 1×1 + sigmoide = a máscara, um botão de 0 a 1 para cada ponto."]];
+var skAt={6:3,7:2,8:1,9:0};
+var nds=sv.querySelectorAll(".nd");
+player($("uplay"),seq.length,1700,function(i){[].forEach.call(nds,function(n){n.classList.remove("run")});SK.forEach(function(s){s.classList.remove("on")});
+seq[i][0].g.classList.add("run");
+if(skAt[i]!==undefined)SK[skAt[i]].classList.add("on");$("ucap").textContent=seq[i][1];$("ustep").textContent="passo "+(i+1)+" de "+seq.length},["▶ Ver os dados passando","⏸ Pausar"]);
+
+/* carimbo deslizando */
+var SR=7,SC=10,IN=[],s2=3;function r2(){s2=(s2*16807)%2147483647;return (s2-1)/2147483646}
+for(var a2=0;a2<SR;a2++){IN.push([]);for(var b2=0;b2<SC;b2++){var v2=.1+.35*r2()*r2();if(a2===3&&b2>=2&&b2<=8)v2=.9;IN[a2].push(Math.round(v2*10)/10)}}
+function cellsTbl(id,r,c,fill){var t=$(id),h="";for(var a=0;a<r;a++){h+="<tr>";for(var b=0;b<c;b++)h+="<td></td>";h+="</tr>"}t.innerHTML=h;if(fill)for(var a3=0;a3<r;a3++)for(var b3=0;b3<c;b3++){var td=t.rows[a3].cells[b3];td.textContent=String(fill[a3][b3]).replace(".",",");td.style.background="rgba(110,168,255,"+(fill[a3][b3]*.7)+")"}}
+var OR=SR-2,OC=SC-2;
+function resetSl(){cellsTbl("slIn",SR,SC,IN);cellsTbl("slOut",OR,OC);$("slCnt").textContent=""}resetSl();
+player($("slPlay"),OR*OC,450,function(k){if(k===0)resetSl();var r=Math.floor(k/OC),c=k%OC,s=0,ti=$("slIn");
+[].forEach.call(ti.querySelectorAll("td"),function(td){td.classList.remove("win")});
+for(var a=0;a<3;a++)for(var b=0;b<3;b++){s+=IN[r+a][c+b]*K[a][b];ti.rows[r+a].cells[c+b].classList.add("win")}
+var y=s>0?s:.1*s,td=$("slOut").rows[r].cells[c];td.textContent=f2(y);td.classList.add("new");
+td.style.background=y>0?"rgba(255,176,84,"+Math.min(1,y/4)+")":"rgba(255,122,147,.15)";
+$("slCnt").textContent="posição "+(k+1)+" de "+(OR*OC)+" · soma "+f2(s)+" → "+f2(y)},["▶ Deslizar o carimbo","⏸ Pausar"]);
+
+/* max-pool */
+var MP=[[.1,.8,.2,.1],[.3,.2,.1,0],[0,.1,.9,.4],[.2,.1,.3,.6]];
+cellsTbl("mpIn",4,4,MP);cellsTbl("mpOut",2,2);
+var mpk=0;setInterval(function(){if(!visivel($("mpIn"))||RM)return;var ti=$("mpIn"),to=$("mpOut");
+[].forEach.call(ti.querySelectorAll("td"),function(td){td.classList.remove("win")});
+if(mpk===4){cellsTbl("mpOut",2,2);$("mpCap").textContent="";mpk=0;return}
+var r=Math.floor(mpk/2)*2,c=(mpk%2)*2,mx=-1;for(var a=0;a<2;a++)for(var b=0;b<2;b++){ti.rows[r+a].cells[c+b].classList.add("win");mx=Math.max(mx,MP[r+a][c+b])}
+var td=to.rows[r/2].cells[c/2];td.textContent=f2(mx);td.classList.add("new");td.style.background="rgba(110,168,255,"+mx*.7+")";
+$("mpCap").textContent="quadrado "+(mpk+1)+": o maior é "+f2(mx);mpk++},1100);
+if(RM){for(var q=0;q<4;q++){var rr=Math.floor(q/2),cc=q%2,mm=Math.max(MP[2*rr][2*cc],MP[2*rr][2*cc+1],MP[2*rr+1][2*cc],MP[2*rr+1][2*cc+1]);$("mpOut").rows[rr].cells[cc].textContent=f2(mm)}}
+
+/* sigmoide */
+var sg=$("sig");function sx(z){return 20+(z+6)/12*260}function sy(m){return 130-m*110}
+var dpath="";for(var z=-6;z<=6.01;z+=.1)dpath+=(dpath?"L":"M")+sx(z).toFixed(1)+","+sy(1/(1+Math.exp(-z))).toFixed(1);
+function se(n,a){var e=document.createElementNS(NS,n);for(var k in a)e.setAttribute(k,a[k]);sg.appendChild(e);return e}
+se("line",{x1:20,y1:130,x2:280,y2:130,stroke:"var(--bd)"});se("line",{x1:150,y1:15,x2:150,y2:135,stroke:"var(--bd)"});
+se("line",{x1:20,y1:20,x2:280,y2:20,stroke:"var(--bd)","stroke-dasharray":"3 3"});
+[["0",8,133],["1",8,24],["−6",14,146],["0",146,146],["+6",268,146]].forEach(function(l){var t=se("text",{x:l[1],y:l[2],fill:"var(--mut)","font-size":"10"});t.textContent=l[0]});
+se("path",{d:dpath,fill:"none",stroke:"var(--cy)","stroke-width":2.5});
+var dot=se("circle",{r:6,fill:"var(--am)",cx:sx(0),cy:sy(.5)}),gl=se("line",{x1:sx(0),y1:sy(.5),x2:sx(0),y2:130,stroke:"var(--am)","stroke-dasharray":"2 3"});
+var zt=-6,dz=.06;function sigShow(z){var m=1/(1+Math.exp(-z));dot.setAttribute("cx",sx(z));dot.setAttribute("cy",sy(m));gl.setAttribute("x1",sx(z));gl.setAttribute("x2",sx(z));gl.setAttribute("y1",sy(m));
+$("sigCap").textContent="saída da rede "+(z>=0?"+":"−")+f2(Math.abs(z))+"  →  botão "+f2(m)}
+sigShow(0);
+(function sl(){if(!RM&&visivel(sg)){zt+=dz;if(zt>6||zt<-6)dz=-dz;sigShow(zt)}requestAnimationFrame(sl)})();
+
+/* ciclo de treino */
+var tc=$("tcards").children,stepN=0;
+player($("tplay"),4*5,900,function(i){[].forEach.call(tc,function(c){c.classList.remove("act")});if(i===0)stepN=0;tc[i%4].classList.add("act");if(i%4===0)stepN++;
+$("tcnt").textContent="passo "+stepN+" de 250 desta época · etapa "+(i%4+1)+" de 4"+(i===19?" · (e assim por 7.500 passos)":"")},["▶ Rodar o ciclo de treino","⏸ Pausar"]);
+
+/* ================= NOVAS ANIMAÇÕES E RECURSOS ================= */
+var f3=function(v){return v.toFixed(3).replace(".",",")};
+var fmtN=function(v){return v.toLocaleString("pt-BR")};
+function setPressed(box,attr,val){[].forEach.call(box.children,function(b){b.setAttribute("aria-pressed",b.dataset[attr]===val)})}
+
+/* tema e índice */
+var idx=$("idx");
+S.forEach(function(s,k){var b=document.createElement("button");b.type="button";var n=document.createElement("b");n.textContent=k+1;b.appendChild(n);b.appendChild(document.createTextNode(" "+s.getAttribute("aria-label")));b.onclick=function(){go(k);idx.hidden=true};idx.appendChild(b)});
+$("idxBtn").onclick=function(){idx.hidden=!idx.hidden};
+$("themeBtn").onclick=function(){var d=document.documentElement,l=d.dataset.theme==="light";d.dataset.theme=l?"dark":"light";$("themeBtn").textContent=l?"☀️":"🌙"};
+document.addEventListener("keydown",function(e){if(e.key==="Escape")idx.hidden=true});
+
+/* N1: classificar / detectar / segmentar */
+(function(){var g=$("sgGrid"),CW=14,CH=9,cells=[],dd=[];
+for(var y=0;y<CH;y++)for(var x=0;x<CW;x++){var d=Math.sqrt(Math.pow((x-6.5)/4.4,2)+Math.pow((y-4)/2.9,2));dd.push(d);var i=document.createElement("i");g.appendChild(i);cells.push(i)}
+var x0=99,x1=-1,y0=99,y1=-1;dd.forEach(function(d,k){if(d<1){var x=k%CW,y=Math.floor(k/CW);x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)}});
+var TX={cl:"Classificar: UMA resposta para a imagem toda (\"tem voz\"). Não diz onde.",
+de:"Detectar: uma CAIXA em volta do objeto. Diz onde, mas de forma grosseira: a caixa inclui pontos que não são do objeto.",
+se:"Segmentar: cada ponto recebe um rótulo, 1 (é do objeto) ou 0 (não é). A forma exata aparece.",
+so:"Segmentação suave: cada ponto recebe um número de 0 a 1 (quanto é do objeto). É exatamente a máscara da U-Net: nas bordas há valores intermediários."};
+function sg(m){setPressed($("sgSel"),"sg",m);$("sgCap").textContent=TX[m];
+cells.forEach(function(c,k){var d=dd[k],x=k%CW,y=Math.floor(k/CW),inn=d<1,v=Math.max(0,Math.min(1,(1.25-d)/.5));c.className="";c.textContent="";c.style.background="";
+if(m==="cl"){c.style.background="color-mix(in srgb,var(--blue) "+(inn?40:12)+"%,transparent)"}
+else if(m==="de"){var inb=x>=x0&&x<=x1&&y>=y0&&y<=y1;c.style.background=inn?"color-mix(in srgb,var(--cy) 70%,transparent)":"";if(inb&&(x===x0||x===x1||y===y0||y===y1))c.className="edge"}
+else if(m==="se"){c.style.background=inn?"var(--cy)":"";c.textContent=inn?"1":"0";c.style.color=inn?"#06222a":"var(--mut)"}
+else{c.style.background="color-mix(in srgb,var(--cy) "+Math.round(v*100)+"%,transparent)";c.textContent=v>0?f2(v).replace(/^0,/,",").replace(",00","1"):"";c.style.color=v>.5?"#06222a":"var(--mut)";if(v===1)c.textContent="1"}});}
+[].forEach.call($("sgSel").children,function(b){b.onclick=function(){sg(b.dataset.sg)}});sg("so")})();
+
+/* N2: espectrograma esquemático */
+(function(){var sv=$("rdSvg"),q=11;function rr(){q=(q*16807)%2147483647;return(q-1)/2147483646}
+function el(n,a,p){var e=document.createElementNS(NS,n);for(var k in a)e.setAttribute(k,a[k]);(p||sv).appendChild(e);return e}
+el("rect",{x:50,y:10,width:575,height:215,rx:6,fill:"var(--code-bg)",stroke:"var(--bd)"});
+var G={};["w","b","v","s","p"].forEach(function(k){G[k]=el("g",{})});
+/* ruído branco: pontos por toda parte */
+for(var i=0;i<260;i++)el("rect",{x:(55+rr()*560).toFixed(0),y:(14+rr()*205).toFixed(0),width:3,height:3,fill:"var(--mut)","fill-opacity":(.12+rr()*.3).toFixed(2)},G.w);
+/* babble: listras de outra voz, espaçamento diferente */
+[[70,300,17],[330,600,19]].forEach(function(s){for(var k=1;k<10;k++)el("line",{x1:s[0],x2:s[1],y1:222-k*s[2]*1.05,y2:222-k*s[2]*1.05,stroke:"var(--pu)","stroke-width":2.5,"stroke-opacity":.32},G.b)});
+/* vogais: dois trechos com harmônicos */
+[[75,200],[235,375]].forEach(function(s,j){for(var k=1;k<9;k++){var y=222-k*(j?24:21);el("line",{x1:s[0],x2:s[1],y1:y,y2:y,stroke:"var(--am)","stroke-width":k===3||k===6?6:3.5,"stroke-opacity":k===3||k===6?.95:.7,"stroke-linecap":"round"},G.v)}});
+/* consoante fraca s: pontos agudos */
+for(var i=0;i<55;i++)el("rect",{x:(400+rr()*55).toFixed(0),y:(22+rr()*40).toFixed(0),width:3,height:3,fill:"var(--ro)","fill-opacity":.8},G.s);
+/* pausa: só um traço fraco */
+el("rect",{x:470,y:150,width:65,height:60,fill:"none"},G.p);
+var LB=[["v",75,200,"vogal"],["v",235,375,"vogal"],["s",398,460,"“s”"],["p",470,540,"pausa"]];
+var gt=el("g",{});LB.forEach(function(l){var t=el("text",{x:(l[1]+l[2])/2,y:238,"text-anchor":"middle",fill:"var(--mut)","font-size":"12"},gt);t.textContent=l[3]});
+var ax=el("text",{x:338,y:262,"text-anchor":"middle",fill:"var(--mut)","font-size":"12"});ax.textContent="tempo →";
+var ay=el("text",{x:14,y:120,"text-anchor":"middle",fill:"var(--mut)","font-size":"12",transform:"rotate(-90 14 120)"});ay.textContent="frequência ↑";
+[["agudo",30],["grave",218]].forEach(function(l){var t=el("text",{x:46,y:l[1]+4,"text-anchor":"end",fill:"var(--mut)","font-size":"10"});t.textContent=l[0]});
+var hi=el("rect",{x:0,y:0,width:0,height:0,rx:8,fill:"none",stroke:"var(--cy)","stroke-width":3,"class":"skip"});
+var BOX={v:[70,14,310,210],s:[392,14,72,60],p:[466,14,76,210],w:[50,10,575,215],b:[50,10,575,215],t:null};
+var TX={t:"Tudo junto, como o microfone ouve: vogais com harmônicos, uma consoante fraca, uma pausa, ruído branco por cima e outras vozes (babble) ao fundo.",
+v:"Vogais: listras horizontais paralelas (harmônicos), como os dentes de um pente. Duas listras mais grossas marcam os formantes, que dão o timbre da vogal. É o padrão que a U-Net aprende a manter.",
+s:"Consoante fraca \"s\": uma nuvem de pontos fracos nas frequências altas, de curta duração. É o primeiro a ser apagado quando a máscara fica agressiva, e o Whisper precisa dele (\"escolas\").",
+p:"Pausa entre palavras: não há fala, só o ruído de fundo. Aqui a máscara ideal vale quase 0, e a U-Net acerta com facilidade.",
+w:"Ruído branco: pontinhos sem forma, em todas as frequências. É o mais fácil de remover porque não se parece com voz.",
+b:"Babble: várias pessoas falando ao fundo. Tem listras de voz, parecidas com as da fala-alvo, e por isso é o caso difícil: ao apagá-las, a máscara corta pedaços da fala."};
+function rd(m){setPressed($("rdSel"),"rd",m);$("rdCap").textContent=TX[m];
+["w","b","v","s","p"].forEach(function(k){G[k].style.transition="opacity .4s";G[k].style.opacity=(m==="t"||m===k||(m==="s"&&k==="w"&&false))?1:.12});
+gt.style.opacity=(m==="t"||m==="v"||m==="s"||m==="p")?1:.2;
+var b=BOX[m];if(!b)hi.setAttribute("width",0);else{hi.setAttribute("x",b[0]);hi.setAttribute("y",b[1]);hi.setAttribute("width",b[2]);hi.setAttribute("height",b[3])}}
+[].forEach.call($("rdSel").children,function(b){b.onclick=function(){rd(b.dataset.rd)}});rd("t")})();
+
+/* N4: níveis, formas e totais */
+(function(){var LV=[[272,384,16],[136,192,32],[68,96,64],[34,48,128],[17,24,256]],sv=$("shSvg");
+function el(n,a,p){var e=document.createElementNS(NS,n);for(var k in a)e.setAttribute(k,a[k]);(p||sv).appendChild(e);return e}
+var R=[],base=LV[0][0]*LV[0][1]*LV[0][2],cols=["var(--blue)","var(--cy)","var(--gr)","var(--am)","var(--pu)"];
+LV.forEach(function(v,k){var w=14+Math.log2(v[2])*9,h=26+v[0]/272*126,x=70+k*165-w/2,y=105-h/2+10;
+for(var j=3;j>=0;j--)el("rect",{x:x+j*3,y:y-j*3,width:w,height:h,rx:3,fill:cols[k],"fill-opacity":.18+.1*(3-j),stroke:cols[k],"stroke-width":1.5});
+var r=el("rect",{x:x-5,y:y-17,width:w+16,height:h+22,rx:8,fill:"none",stroke:"var(--am)","stroke-width":3,opacity:0});R.push(r);
+var t1=el("text",{x:70+k*165,y:208,"text-anchor":"middle",fill:"var(--ink)","font-size":"13","font-weight":"700"});t1.textContent=v[0]+"×"+v[1];
+var t2=el("text",{x:70+k*165,y:226,"text-anchor":"middle",fill:"var(--mut)","font-size":"12"});t2.textContent=v[2]+" canais";
+if(k<4){var a=el("text",{x:70+k*165+82,y:100,"text-anchor":"middle",fill:"var(--am)","font-size":"12"});a.textContent="→ pool";var a2=el("text",{x:70+k*165+82,y:116,"text-anchor":"middle",fill:"var(--mut)","font-size":"10.5"});a2.textContent="÷2 ·  canais ×2"}});
+var bars=$("shBars");LV.forEach(function(v,k){var tot=v[0]*v[1]*v[2],r=document.createElement("div");r.className="rw";r.innerHTML='<span>Nível '+(k<4?k+1:"fundo")+'</span><div><div class="bb" style="width:'+(tot/base*100)+'%"></div></div><span class="nn">'+fmtN(tot)+'</span>';bars.appendChild(r)});
+function show(k){k=Math.max(0,Math.min(4,k));$("shRange").value=k+1;$("shV").textContent=k+1;R.forEach(function(r,j){r.setAttribute("opacity",j===k?1:0)});[].forEach.call(bars.children,function(r,j){r.classList.toggle("on",j===k)});
+var v=LV[k],tot=v[0]*v[1]*v[2];$("shCap").textContent=(k<4?"Nível "+(k+1):"Fundo")+": imagem "+v[0]+"×"+v[1]+", "+v[2]+" canais → "+fmtN(tot)+" números"+(k?" ("+(Math.round(tot/(LV[k-1][0]*LV[k-1][1]*LV[k-1][2])*100))+"% do nível anterior).":".")}
+$("shRange").oninput=function(){show(+$("shRange").value-1)};
+player($("shPlay"),5,1600,show,["▶ Descer nível a nível","⏸ Pausar"]);show(0)})();
+
+/* N5: mapas de características */
+(function(){var F=new Float32Array(W*H);for(var i=0;i<W*H;i++)F[i]=Math.max(0,Math.min(1,(20*Math.log10(Y[i]+1e-3)+40)/44));
+var K={ftA:[[-1,-1,-1],[2,2,2],[-1,-1,-1]],ftB:[[-1,0,1],[-2,0,2],[-1,0,1]],ftC:[[1/9,1/9,1/9],[1/9,1/9,1/9],[1/9,1/9,1/9]]};
+function conv(k){var o=new Float32Array(W*H);for(var f=0;f<H;f++)for(var t=0;t<W;t++){var s=0;for(var a=-1;a<=1;a++)for(var b=-1;b<=1;b++){var ff=Math.min(H-1,Math.max(0,f+a)),tt=Math.min(W-1,Math.max(0,t+b));s+=F[ff*W+tt]*k[a+1][b+1]}o[f*W+t]=s}return o}
+var M={};for(var id in K)M[id]=conv(K[id]);
+function dg(id,arr,relu){var a=arr.slice();if(relu)for(var i=0;i<a.length;i++)if(a[i]<0)a[i]*=.1;var mn=1e9,mx=-1e9;for(var i=0;i<a.length;i++){mn=Math.min(mn,a[i]);mx=Math.max(mx,a[i])}
+var cv=$(id),cx=cv.getContext("2d"),im=cx.createImageData(W,H);for(var f=0;f<H;f++)for(var t=0;t<W;t++){var v=(a[f*W+t]-mn)/(mx-mn+1e-9),i=((H-1-f)*W+t)*4,g=Math.round(255*v);im.data[i]=g*.55;im.data[i+1]=g;im.data[i+2]=g*.9;im.data[i+3]=255}cx.putImageData(im,0,0)}
+var on=false;function upd(){for(var id in M)dg(id,M[id],on);$("ftRelu").setAttribute("aria-pressed",on);
+$("ftCap").textContent=on?"Com LeakyReLU: o que era negativo vira quase zero (10%). Ficam só as respostas positivas, \"achei o padrão\". É assim que cada canal vira um detetor.":"Sem LeakyReLU: o resultado cru da soma. Regiões escuras são valores negativos (o oposto do padrão procurado)."}
+draw("ftIn",Y);$("ftRelu").onclick=function(){on=!on;upd()};upd()})();
+
+/* N6: convolução transposta */
+(function(){var IN=[[1,2],[3,.5]],K2=[[1,.5],[.5,.25]];cellsTbl("tcIn",2,2,IN);cellsTbl("tcK",2,2,K2);cellsTbl("tcOut",4,4);
+player($("tcPlay"),4,1500,function(k){if(k===0){cellsTbl("tcOut",4,4)}var r=Math.floor(k/2),c=k%2,v=IN[r][c],ti=$("tcIn"),to=$("tcOut");
+[].forEach.call(ti.querySelectorAll("td"),function(td){td.classList.remove("win")});ti.rows[r].cells[c].classList.add("win");
+for(var a=0;a<2;a++)for(var b=0;b<2;b++){var td=to.rows[2*r+a].cells[2*c+b],o=v*K2[a][b];td.textContent=f2(o);td.classList.add("new");td.style.background="rgba(255,176,84,"+Math.min(1,o/2.5)+")"}
+$("tcCnt").textContent="ponto "+(k+1)+" de 4";$("tcCap").textContent="Entrada ("+r+","+c+") = "+f2(v)+" → "+f2(v)+" × carimbo = bloco 2×2 na saída, nas linhas "+(2*r)+"–"+(2*r+1)+" e colunas "+(2*c)+"–"+(2*c+1)+"."},["▶ Carimbar","⏸ Pausar"]);
+$("tcCap").textContent="Clique em Carimbar. A entrada 2×2 vira uma saída 4×4: o tamanho dobra em cada eixo."})();
+
+/* N7: com e sem atalho */
+(function(){var Mi=new Float32Array(W*H);for(var i=0;i<W*H;i++){var c2=C[i]*C[i],n2=N[i]*N[i];Mi[i]=c2/(c2+n2+1e-9)}
+function blk(b){var o=new Float32Array(W*H);for(var f0=0;f0<H;f0+=b)for(var t0=0;t0<W;t0+=b){var s=0,n=0;for(var f=f0;f<Math.min(H,f0+b);f++)for(var t=t0;t<Math.min(W,t0+b);t++){s+=Mi[f*W+t];n++}for(var f=f0;f<Math.min(H,f0+b);f++)for(var t=t0;t<Math.min(W,t0+b);t++)o[f*W+t]=s/n}return o}
+function res(M){var R=new Float32Array(W*H);for(var i=0;i<W*H;i++)R[i]=M[i]*Y[i];return R}
+function sk(b){setPressed($("skSel"),"b",String(b));var B=blk(b);draw("skM1",B,1);draw("skR1",res(B));draw("skM2",Mi,1);draw("skR2",res(Mi));
+$("skCap").textContent="Com blocos de "+b+"×"+b+" pontos, a máscara perde as listras finas dos harmônicos: "+(b<=2?"quase nada se perde.":b<=4?"já aparece um borrão leve.":"os harmônicos viram mancha e entram pedaços de ruído.")+" Com o atalho, a posição exata volta."}
+[].forEach.call($("skSel").children,function(x){x.onclick=function(){sk(+x.dataset.b)}});sk(8)})();
+
+/* N8: perda interativa */
+(function(){var P=[["A · vogal forte",.80,.78,.95],["B · só ruído (pausa)",.30,.01,.05],["C · consoante fraca + babble",.35,.30,.10]],body=$("lsBody"),rg=[];
+P.forEach(function(p,k){var tr=document.createElement("tr");tr.innerHTML='<td>'+p[0]+'</td><td class="n">'+f2(p[1])+'</td><td class="n">'+f2(p[2])+'</td><td><input type="range" min="0" max="1" step="0.01" value="'+p[3]+'" aria-label="Máscara do ponto '+p[0]+'" style="accent-color:var(--cy);width:9rem"> <b></b></td><td class="n"></td><td class="n"></td><td class="n"></td>';body.appendChild(tr);rg.push(tr)});
+function upd(){var tot=0,worst=-1,wv=-1;rg.forEach(function(tr,k){var p=P[k],m=+tr.querySelector("input").value,r=m*p[1],e1=Math.abs(20*Math.log10(r+1e-5)-20*Math.log10(p[2]+1e-5))/40,e2=Math.abs(Math.pow(r,.3)-Math.pow(p[2],.3)),t=e1+e2;tot+=t;if(t>wv){wv=t;worst=k}
+tr.querySelector("b").textContent=f2(m);var c=tr.cells;c[4].textContent=f3(r);c[5].textContent=f3(e1);c[6].textContent=f3(e2)});
+$("lsTot").textContent="soma dos erros dos 3 pontos: "+f3(tot);$("lsCap").textContent=tot<.05?"Erro quase zero: as máscaras estão perto das ideais (limpo ÷ ruidoso).":"Maior erro no ponto "+P[worst][0].charAt(0)+". Aproxime a máscara dele de "+f2(P[worst][2]/P[worst][1])+" (limpo ÷ ruidoso) e o erro cai."}
+body.addEventListener("input",upd);
+$("lsIdeal").onclick=function(){rg.forEach(function(tr,k){tr.querySelector("input").value=Math.min(1,P[k][2]/P[k][1]).toFixed(2)});upd()};
+$("lsReset").onclick=function(){rg.forEach(function(tr,k){tr.querySelector("input").value=P[k][3]});upd()};upd()})();
+
+/* N9: taxa de aprendizado */
+(function(){var sv=$("lrSvg");function el(n,a,p){var e=document.createElementNS(NS,n);for(var k in a)e.setAttribute(k,a[k]);(p||sv).appendChild(e);return e}
+function X(w){return 30+(w+4)/14*540}function Yy(l){return 215-Math.min(l,52)*3.6}
+var d="";for(var w=-4;w<=10.01;w+=.2)d+=(d?"L":"M")+X(w).toFixed(1)+","+Yy((w-3)*(w-3)).toFixed(1);
+el("line",{x1:30,y1:215,x2:570,y2:215,stroke:"var(--bd)"});el("path",{d:d,fill:"none",stroke:"var(--cy)","stroke-width":3});
+var tm=el("text",{x:X(3),y:232,"text-anchor":"middle",fill:"var(--gr)","font-size":"11"});tm.textContent="melhor w = 3";el("line",{x1:X(3),y1:30,x2:X(3),y2:215,stroke:"var(--gr)","stroke-dasharray":"3 4",opacity:.6});
+var tl=el("text",{x:300,y:20,"text-anchor":"middle",fill:"var(--mut)","font-size":"11"});tl.textContent="erro = (w − 3)²";
+var tr=el("polyline",{points:"",fill:"none",stroke:"var(--am)","stroke-width":1.6,"stroke-dasharray":"4 3"}),dot=el("circle",{r:8,fill:"var(--am)",stroke:"var(--ink)","stroke-width":1.5});
+var w0=-3,w=w0,n=0,pts=[];
+function lr(){return +$("lrR").value}
+function draw2(){var L=(w-3)*(w-3),inside=w>=-4&&w<=10;dot.setAttribute("cx",X(Math.max(-4,Math.min(10,w))));dot.setAttribute("cy",Yy(L));tr.setAttribute("points",pts.map(function(p){return X(Math.max(-4,Math.min(10,p))).toFixed(1)+","+Yy((p-3)*(p-3)).toFixed(1)}).join(" "));
+var a=lr(),reg=a<.45?"passo pequeno: desce com calma, leva muitos passos.":a<.55?"passo ideal para este vale: cai direto no fundo.":a<.95?"passa do fundo e volta, oscilando cada vez menos.":a<1.02?"oscila para sempre entre dois pontos, sem nunca chegar.":"passo grande demais: o erro cresce a cada passo (diverge).";
+$("lrCap").textContent="Passo "+n+": w = "+f2(w)+(inside?"":" (fora da tela)")+", erro = "+(L>9999?"enorme":f2(L))+". Com taxa "+f2(a)+": "+reg}
+function reset(){w=w0;n=0;pts=[w];draw2()}
+function step(){w=w-lr()*2*(w-3);n++;pts.push(w);draw2()}
+$("lrR").oninput=function(){$("lrV").textContent=f2(lr());reset()};$("lrV").textContent=f2(lr());
+$("lrStep").onclick=step;$("lrReset").onclick=reset;
+player($("lrPlay"),15,600,function(i){if(i===0)reset();step()},["▶ Rodar 15 passos","⏸ Pausar"]);reset()})();
+
+/* N10: quiz */
+(function(){var qs=document.querySelectorAll(".qz"),hits=0,done=0;
+function sc(){$("qzScore").textContent="Respondidas: "+done+" de "+qs.length+" · acertos: "+hits}
+[].forEach.call(qs,function(q){var ok=+q.dataset.ok,os=q.querySelectorAll(".qo");[].forEach.call(os,function(o,k){o.onclick=function(){if(q.classList.contains("done"))return;q.classList.add("done");done++;os[ok].classList.add("ok");if(k===ok)hits++;else o.classList.add("no");sc()}})});sc()})();
+
+})();
+</script>
+</body>
+</html>

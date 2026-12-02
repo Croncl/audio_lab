@@ -11,6 +11,7 @@ Foram comparadas, em português brasileiro e só com CPU, quatro famílias de pr
 
 Relatório completo: [`docs/RELATORIO_FINAL.docx`](docs/RELATORIO_FINAL.docx) (fonte em [`docs/RELATORIO_FINAL.md`](docs/RELATORIO_FINAL.md)).
 Apresentação: [`apresentacao/audio_lab_apresentacao.html`](apresentacao/audio_lab_apresentacao.html) (arquivo único, abre offline no navegador).
+Material de estudo sobre a U-Net (espectrograma, máscara, arquitetura, treino), interativo: [`apresentacao/unet_explicada_v2.html`](apresentacao/unet_explicada_v2.html).
 
 ## Principais resultados
 
@@ -76,7 +77,8 @@ rodar_laps_test.sh      avaliação final no laps_test (uma condição por proce
 juntar_laps_test.py     junta as condições em docs/resultados/test_v2/
 figuras_resultados.py, figura_espectrogramas.py, figura_fluxo.py   figuras do relatório e dos slides
 gerar_docx.py           gera docs/RELATORIO_FINAL.docx a partir do .md (pandoc)
-apresentacao/           slides em HTML (fonte.html -> gerar_apresentacao.py; extrair_audios.py recupera os .wav)
+apresentacao/           slides em HTML (fonte.html -> gerar_apresentacao.py; extrair_audios.py recupera os .wav);
+                        unet_explicada_v2.html: material de estudo sobre a U-Net
 docs/                   relatório, protocolo, bibliografia, resultados (CSVs e gráficos) e figuras
 textutil.py             normalização de texto e WER
 run_lab.py, edp_stft_passo_a_passo.ipynb   laboratório inicial de EDPs em espectrogramas
@@ -141,7 +143,24 @@ python demo.py minha_fala.wav --ruido branco --snr 0
 
 A demonstração mostra o texto, o WER, os áudios e os espectrogramas de cada versão. Numa fala só, o resultado varia bastante. O efeito médio só aparece no conjunto de 500 falas.
 
-O arquivo pode vir direto do celular (`.m4a` ou `.mp4`, como os áudios do WhatsApp). O slide 14 da apresentação usa uma gravação real, com ventilador e vozes ao fundo: WER 43% sem filtro, 79–93% com a U-Net e 21% com a mistura.
+O arquivo pode vir direto do celular (`.m4a` ou `.mp4`, como os áudios do WhatsApp).
+
+### Teste com voz real
+
+A mesma frase foi gravada no celular pelo autor em silêncio e com ruído real (ventilador e vozes de um monitor ao fundo). Frase: *"Aquele que deslocou a montanha é o que começou a remover as pequenas pedras."* (14 palavras).
+
+| Caso | Ruído | Sem filtro | U-Net | Mistura 0,5 |
+|---|---|---|---|---|
+| Gravação em silêncio | nenhum | WER 0% | 0% | 0% |
+| Gravação em silêncio | babble 5 dB somado pelo `demo.py` | WER 7% · STOI 0,74 | **WER 29%** · **STOI 0,85** | WER 7% · STOI 0,80 |
+| Gravação com ruído real | ventilador + vozes do monitor | WER 43% | WER 79–93% | **WER 21%** |
+
+- **Babble somado:** a U-Net tem o melhor STOI e o pior WER. É o resultado principal do trabalho, reproduzido numa voz nova.
+- **Ruído real:** a U-Net apaga trechos de fala e o Whisper passa a repetir uma frase que não foi dita ("O que é que isso?"). A mistura reduz o erro pela metade em relação a sem filtro.
+- Em 3 execuções, sem filtro e mistura deram sempre o mesmo WER; a U-Net variou entre 79% e 93% no ruído real.
+- No ruído real o STOI não se aplica: ele exige a mesma gravação sem ruído, alinhada, e a gravação em silêncio é outra tomada.
+- Só com ventilador (SNR estimado de 11 a 19 dB), o Whisper errou no máximo 1 palavra, e as três versões ficaram iguais.
+- É uma fala só: ilustra o resultado médio das 500 falas, não o substitui. Slides 13 e 14 da apresentação; figura em [`docs/figuras/demo_voz_ruido_real.png`](docs/figuras/demo_voz_ruido_real.png).
 
 ## Referências principais
 
