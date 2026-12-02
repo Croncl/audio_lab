@@ -27,6 +27,18 @@ from textutil import normalizar_texto  # noqa: E402
 VERSOES = [("nenhum", "Sem filtro"), ("unet", "U-Net"), ("mistura@0.5", "Mistura 0,5")]
 
 
+def ler_com_av(caminho):
+    """Lê qualquer formato que o FFmpeg do PyAV entende (ex.: .m4a de celular) e devolve 16 kHz mono float32."""
+    import av
+    rs = av.AudioResampler(format="flt", layout="mono", rate=L.SR)
+    partes = []
+    with av.open(str(caminho)) as c:
+        for quadro in c.decode(audio=0):
+            partes += [q.to_ndarray().ravel() for q in rs.resample(quadro)]
+    partes += [q.to_ndarray().ravel() for q in rs.resample(None)]
+    return np.concatenate(partes).astype(np.float32)
+
+
 def gravar(seg, destino):
     """Grava do microfone padrão: sounddevice, se instalado; senão pw-record (PipeWire, já vem no Debian)."""
     input(f"Pressione ENTER e fale por {seg:g} s...")
@@ -73,7 +85,10 @@ def main():
         origem = f"gravação de {a.gravar:g} s"
     else:
         import librosa
-        y = librosa.load(a.audio, sr=L.SR, mono=True)[0].astype(np.float32)
+        try:
+            y = librosa.load(a.audio, sr=L.SR, mono=True)[0].astype(np.float32)
+        except Exception:  # .m4a/.aac/.mp4 de celular: decodifica com PyAV (dependência do faster-whisper)
+            y = ler_com_av(a.audio)
         origem = a.audio
     y = y - y.mean()
     sf.write(out / "0_original.wav", y, L.SR)

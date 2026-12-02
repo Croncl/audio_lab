@@ -141,6 +141,8 @@ python demo.py minha_fala.wav --ruido branco --snr 0
 
 A demonstração mostra o texto, o WER, os áudios e os espectrogramas de cada versão. Numa fala só, o resultado varia bastante. O efeito médio só aparece no conjunto de 500 falas.
 
+O arquivo pode vir direto do celular (`.m4a` ou `.mp4`, como os áudios do WhatsApp). O slide 14 da apresentação usa uma gravação real, com ventilador e vozes ao fundo: WER 43% sem filtro, 79–93% com a U-Net e 21% com a mistura.
+
 ## Referências principais
 
 - Wang, Zhao e Qian (ICASSP 2025): o realce antes do Whisper piora o WER, e somar o áudio original recupera o desempenho.

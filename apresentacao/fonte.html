@@ -276,21 +276,35 @@ nav .b[aria-pressed="true"]{background:var(--ta);border-color:var(--am)}
 <div class="r" style="grid-template-columns:6.5rem 1fr 3rem"><span class="lbl"><i style="--c:var(--m4)"></i>Mistura</span><div class="track" style="height:1.4rem"><div class="fill" data-w="9.4" data-max="20" style="--c:var(--m4)"></div></div><span class="val dn">9,4</span></div></div></div>
 <div class="c tb rv" style="--i:4"><p style="color:var(--ink)">O mesmo efeito foi relatado para o Whisper em inglês por <b>Wang, Zhao e Qian (ICASSP 2025)</b>. Aqui ele se repete em português, com outro modelo de realce.</p></div></div></div></div></section>
 
-<section class="s" id="s11" aria-label="Fala a fala e demonstração" data-n="Antes da demo ao vivo: mesmo com a mistura, 135 das 500 falas pioraram com babble a 0 dB. Então a demo pode dar o resultado contrário, e isso não contradiz a média. Rode o comando com sua voz."><div class="in">
+<section class="s" id="s11" aria-label="Fala a fala e demonstração" data-n="Antes da demo ao vivo: mesmo com a mistura, 135 das 500 falas pioraram com babble a 0 dB. Então a demo pode dar o resultado contrário, e isso não contradiz a média. Com a minha voz e babble a 5 dB (somado pelo programa à gravação em silêncio, então o STOI tem referência alinhada): a U-Net tem o melhor STOI e o pior WER. É a tese em uma fala. Rodado 2 vezes, mesmo resultado. No próximo slide, ruído real."><div class="in">
 <p class="eb rv">Produto e demonstração</p><h2 class="rv" style="--i:1">Uma fala não decide; <span class="mk">500 falas decidem</span></h2>
 <div class="side"><figure class="fig rv" style="--i:2"><img alt="Barras com o número de falas que melhoraram, empataram ou pioraram com a mistura e com a U-Net, em quatro condições" src="{{img:docs/figuras/por_fala.png}}"><figcaption>Babble 0 dB: a mistura melhorou 201 falas e piorou 135; a U-Net melhorou 121 e piorou 319.</figcaption></figure>
 <div class="g" style="align-content:start">
-<div class="c rv" style="--i:3"><div class="ic tc">🎤</div><h3>demo.py, ao vivo</h3><p>Grava ou carrega uma fala, adiciona ruído controlado e mostra sem filtro, U-Net e mistura lado a lado, com WER, áudios e espectrogramas.</p></div>
-<div class="cmd rv" style="--i:4">.venv/bin/python demo.py --gravar 6 \
+<div class="c rv" style="--i:3"><div class="ic tc">🎤</div><h3>demo.py com a minha voz</h3><p>Gravei a frase em silêncio no celular; o programa somou babble a 5 dB, como no experimento.</p>
+<table style="width:100%;border-collapse:collapse;margin-top:.4rem;font-size:.95rem"><tr style="color:var(--mut);text-align:left"><th style="padding:.25rem 0"></th><th>STOI ↑</th><th>WER ↓</th></tr>
+<tr style="border-top:1px solid var(--bd)"><td style="padding:.25rem 0">Sem filtro</td><td>0,74</td><td>7%</td></tr>
+<tr style="border-top:1px solid var(--bd)"><td style="padding:.25rem 0">U-Net</td><td class="dn"><b>0,85</b> (melhor)</td><td class="up"><b>29%</b> (pior)</td></tr>
+<tr style="border-top:1px solid var(--bd)"><td style="padding:.25rem 0">Mistura 0,5</td><td>0,80</td><td>7%</td></tr></table></div>
+<div class="cmd rv" style="--i:4">python demo.py minha_voz.mp4 \
   --ruido babble --snr 5 \
-  --referencia "frase que eu disser"</div>
+  --referencia "Aquele que..."</div>
 <p class="src rv" style="--i:5">Custo do realce: U-Net 0,008 s por segundo de áudio; Whisper small 0,15 (16 threads).</p></div></div></div></section>
+
+<section class="s" id="s11v" aria-label="Demonstração com a minha voz" data-n="Gravado no celular, com ventilador e vozes do monitor ao fundo: ruído real, não sintético. Toque o original e depois as três versões. A U-Net abre buracos escuros onde havia fala (1 a 1,5 s; 4,5 a 6 s) e o Whisper inventa uma frase repetida. A mistura preserva a fala e corta o erro pela metade. Rodado 3 vezes: sem filtro e mistura sempre 43% e 21%; a U-Net variou entre 79% e 93%. Lembre: é uma fala só; a média vem das 500 falas."><div class="in" style="gap:.7rem">
+<p class="eb rv">Demonstração com a minha voz</p><h2 class="rv" style="--i:1">Ruído real: <span class="mk">a mistura recupera o que a U-Net apaga</span></h2>
+<p class="lead rv" style="--i:2">Celular, com ventilador e vozes ao fundo. Frase correta: <b>"Aquele que deslocou a montanha é o que começou a remover as pequenas pedras."</b></p>
+<div class="g g4">
+<div class="c au rv" style="--i:3"><h3 style="margin-top:0">🎯 Sem ruído</h3><audio controls preload="auto" src="{{wav:apresentacao/audios/voz/0_silencio.wav}}"></audio><p>Mesma frase, gravada em silêncio.</p><p class="w">WER 0%</p></div>
+<div class="c au rv" style="--i:4;border-top:5px solid var(--m0)"><h3 style="margin-top:0">Sem filtro</h3><audio controls preload="auto" src="{{wav:apresentacao/audios/voz/1_nenhum.wav}}"></audio><p class="tx">"Aquele que desvogou a luta, ela começou a recorrer as pequenas pedras."</p><p class="w">WER 43%</p></div>
+<div class="c au rv" style="--i:5;border-top:5px solid var(--m3)"><h3 style="margin-top:0">U-Net</h3><audio controls preload="auto" src="{{wav:apresentacao/audios/voz/2_unet.wav}}"></audio><p class="tx">"O que é que isso? O que é que isso? O que é que isso?"</p><p class="w up">WER 93%</p></div>
+<div class="c au rv" style="--i:6;border-top:5px solid var(--m4)"><h3 style="margin-top:0">Mistura 0,5</h3><audio controls preload="auto" src="{{wav:apresentacao/audios/voz/3_mistura_0.5.wav}}"></audio><p class="tx">"Aquele que devolteu a luta, é o que começou a recorrer as pequenas pedras."</p><p class="w dn">WER 21%</p></div></div>
+<figure class="fig rv" style="--i:7"><img alt="Espectrogramas da mesma frase: sem ruído, e com ruído real sem filtro, com U-Net e com mistura. A U-Net apaga trechos de fala, que aparecem como faixas escuras" src="{{img:docs/figuras/demo_voz_ruido_real.png}}" style="max-height:20vh"><figcaption>A U-Net apaga trechos de fala (1–1,5 s; 4,5–6 s); a mistura os preserva. Uma fala só: exemplo, não a média.</figcaption></figure></div></section>
 
 <section class="s" id="s12" aria-label="Limitações e trabalhos futuros" data-n="Seja honesto sobre os limites: fala lida, ruído sintético, um único reconhecedor, sem correção para comparações múltiplas. O próximo passo natural é ajustar o próprio Whisper (LoRA) em vez de limpar o áudio."><div class="in">
 <p class="eb rv">Limites e próximos passos</p><h2 class="rv" style="--i:1">O que este resultado <span class="mk">não garante</span></h2>
 <div class="g g2">
 <div class="c rv" style="--i:2"><div class="ic tr">⚠️</div><h3>Limitações</h3><ul><li>Fala lida (LapsBM) e ruído sintético; sem ruído real sistemático.</li><li>Um reconhecedor (Whisper small) e uma semente de treino.</li><li>Todos os tipos de ruído do teste estavam no treino da U-Net (só os locutores são novos); o marrom quase não afetou o Whisper.</li><li>A U-Net treinou com todas as frases do CETUC, inclusive frases que também aparecem no LapsBM.</li><li>Sem correção para comparações múltiplas.</li></ul></div>
-<div class="c rv" style="--i:3"><div class="ic tg">🔭</div><h3>Trabalhos futuros</h3><ul><li>Ajustar o Whisper com LoRA e ruído, medindo o esquecimento no limpo.</li><li>Ruído real e fala espontânea.</li><li>Mistura adaptativa ao SNR estimado.</li></ul></div></div></div></section>
+<div class="c rv" style="--i:3"><div class="ic tg">🔭</div><h3>Trabalhos futuros</h3><ul><li>Ajustar o Whisper com LoRA (<i>fine-tuning</i> só de partes pequenas do modelo) e ruído, medindo o esquecimento no limpo.</li><li>Ruído real e fala espontânea.</li><li>Mistura adaptativa: estimar o nível de ruído de cada áudio e escolher o peso da U-Net (λ) conforme ele, em vez de fixo em 0,5.</li></ul></div></div></div></section>
 
 <section class="s" id="s13" aria-label="Conclusão" data-n="Feche com a frase do título. Três pontos: realce puro piora, mistura melhora pouco mas de forma consistente, e métricas de sinal não substituem medir no reconhecedor. Abra para perguntas."><div class="in">
 <p class="eb rv">Conclusão</p><h2 class="rv" style="--i:1">Ouvir não é entender: <span class="mk">meça no reconhecedor</span></h2>
