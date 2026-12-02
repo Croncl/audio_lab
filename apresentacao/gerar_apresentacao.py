@@ -34,6 +34,6 @@ def data_uri(tipo, caminho):
     return "data:image/jpeg;base64," + base64.b64encode(buf.getvalue()).decode()
 
 
-html = re.sub(r"\{\{(img|wav):([^}]+)\}\}", lambda m: data_uri(m.group(1), m.group(2)), FONTE.read_text())
-SAIDA.write_text(html)
+html = re.sub(r"\{\{(img|wav):([^}]+)\}\}", lambda m: data_uri(m.group(1), m.group(2)), FONTE.read_text(encoding="utf-8"))
+SAIDA.write_text(html, encoding="utf-8")
 print(f"Gerado {SAIDA} ({SAIDA.stat().st_size / 1e6:.1f} MB)")
