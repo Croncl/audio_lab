@@ -1,6 +1,6 @@
 """
 dados_unet_explicada.py: embute em apresentacao/unet_explicada_v2.html o exemplo com voz real
-(espectrogramas, máscara da U-Net, forma de onda e os 4 áudios), entre os marcadores
+(espectrogramas, máscara da U-Net, mapas internos de cada bloco, forma de onda e os 4 áudios), entre os marcadores
 <!--DADOS_REAIS_INICIO--> e <!--DADOS_REAIS_FIM-->. Pode ser rodado de novo sem duplicar nada.
 
     ~/.venvs/audio_lab/bin/python apresentacao/dados_unet_explicada.py
@@ -48,9 +48,18 @@ def espec_u8(y, ref):
     return np.round((S + 80) / 80 * 255)
 
 
-def mascara_unet(y):
-    """Repete treino/modelo.py:realcar, mas devolve a máscara (0..1) em vez do áudio."""
+def mascara_unet(y, mapas=None):
+    """Repete treino/modelo.py:realcar, mas devolve a máscara (0..1) em vez do áudio.
+    Se `mapas` for um dict, guarda nele a saída de cada bloco (enc1..enc4, fundo, dec4..dec1)."""
     modelo, _ = M.carregar(RAIZ / "modelos/unet_v1/best.pt")
+    if mapas is not None:
+        def gancho(nome):
+            return lambda mod, ent, sai: mapas.__setitem__(nome, sai[0].numpy())
+        for i, e in enumerate(modelo.enc):
+            e.register_forward_hook(gancho(f"enc{i + 1}"))
+        modelo.fundo.register_forward_hook(gancho("fundo"))
+        for j, d in enumerate(modelo.dec):
+            d.register_forward_hook(gancho(f"dec{len(modelo.dec) - j}"))
     janela = torch.hann_window(M.N_FFT)
     y = y - y.mean()
     yt = torch.from_numpy((y * 0.9 / (np.max(np.abs(y)) + 1e-9)).astype(np.float32))[None]
@@ -60,6 +69,29 @@ def mascara_unet(y):
     return m
 
 
+def etapas_unet(mapas, nf, nt):
+    """Um canal por bloco (o de maior desvio-padrão = mais contraste), cortado à região sem
+    preenchimento, reduzido a no máximo 128 × 404 (média 2×2) e levado a 0..255 (percentis 1 e 99)."""
+    ordem = ["enc1", "enc2", "enc3", "enc4", "fundo", "dec4", "dec3", "dec2", "dec1"]
+    nivel = {"enc1": 0, "enc2": 1, "enc3": 2, "enc4": 3, "fundo": 4, "dec4": 3, "dec3": 2, "dec2": 1, "dec1": 0}
+    saida = []
+    for nome in ordem:
+        a = mapas[nome]
+        c, l = a.shape[0], nivel[nome]
+        h, w = -(-nf // 2 ** l), -(-nt // 2 ** l)
+        a = a[:, :h, :w]
+        k = int(a.reshape(c, -1).std(1).argmax())
+        x = a[k]
+        if x.shape[0] > 128:
+            x = x[: x.shape[0] // 2 * 2, : x.shape[1] // 2 * 2]
+            x = x.reshape(x.shape[0] // 2, 2, x.shape[1] // 2, 2).mean((1, 3))
+        lo, hi = np.percentile(x, [1, 99])
+        x = np.round(np.clip((x - lo) / (hi - lo + 1e-9), 0, 1) * 255)
+        saida.append({"nome": nome, "canais": c, "canal": k, "h": h, "w": w,
+                      "nf": int(x.shape[0]), "nt": int(x.shape[1]), "d": b64(x)})
+    return saida
+
+
 def main():
     sinais = {k: sf.read(VOZ / f"{k}.wav", dtype="float32")[0] for k in NOMES}
     sr = sf.info(VOZ / "1_nenhum.wav").samplerate
@@ -67,7 +99,9 @@ def main():
     ref_ruid = L.stft(sinais["1_nenhum"]).ref
     esp = {k: espec_u8(sinais[k], L.stft(sinais[k]).ref if k == "0_silencio" else ref_ruid) for k in NOMES}
 
-    m = mascara_unet(sinais["1_nenhum"])
+    mapas = {}
+    m = mascara_unet(sinais["1_nenhum"], mapas)
+    etapas = etapas_unet(mapas, *m.shape)
     m128 = np.minimum(m[0:256:2], m[1:256:2])          # mínimo do par: não esconde buracos
     n_quadros = m.shape[1]
     # "pontos fortes": acima de −30 dB no sem filtro (0 dB = máximo), os mais prováveis de ser fala
@@ -102,6 +136,7 @@ def main():
         "esp": {k: {"nt": int(esp[k].shape[1]), "d": b64(esp[k])} for k in NOMES},
         "masc": {"nt": int(n_quadros), "d": b64(np.round(m128 * 255))},
         "stats": stats,
+        "etapas": etapas,
         "onda": b64(onda_u8.reshape(-1)),
         "wav": {k: "data:audio/wav;base64," + base64.b64encode((VOZ / f"{k}.wav").read_bytes()).decode() for k in NOMES},
     }
