@@ -4,7 +4,7 @@
 **Autor:** Cristovão Lacerda Cronje (com auxílio de IA; ver Declaração de uso de IA)\
 **Disciplina:** Aprendizado Profundo, Bacharelado em Tecnologia da Informação\
 **Data:** 30/11/2026\
-**Código e dados de resultado:** https://github.com/Croncl/edp_audio_lab
+**Código e dados de resultado:** https://github.com/Croncl/audio_lab
 :::
 
 
